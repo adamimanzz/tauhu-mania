@@ -26,6 +26,8 @@ footer{background:var(--k);color:#fff;padding:10px 16px;display:flex;justify-con
 .pill{background:#fffaf0;border-radius:14px;padding:6px 12px;box-shadow:0 4px 0 #0003;font-weight:800}
 #bubble{position:relative;align-self:center;text-align:center;max-width:80%}
 #meja{display:flex;gap:8px;justify-content:center;margin-bottom:6px}#meja button{flex:1;max-width:180px;opacity:.65}#meja button.aktif{opacity:1;outline:3px solid #fff}
+#count.habis{outline:4px solid #fff;animation:denyut .8s infinite alternate}@keyframes denyut{to{transform:scale(1.12)}}
+#rak{position:absolute;left:6px;top:24%;display:flex;flex-direction:column;gap:6px;z-index:4;pointer-events:auto}#rak button:disabled{pointer-events:none}#rak button{width:54px;min-height:44px;padding:2px;font-size:12px;color:#3d2110}#rak button:disabled{opacity:.45}#rak button.padan{outline:3px solid #fff}
 #low{position:absolute;bottom:0;left:0;right:0;padding:10px;text-align:center}
 #hint{display:inline-block;background:#24180fdd;color:#fff;border-radius:20px;padding:7px 16px;margin-bottom:6px}
 .bar{height:10px;background:#0002;border-radius:5px;overflow:hidden;position:relative;margin-top:4px}.bar i{display:block;height:100%;background:#d9402b;position:relative}
@@ -101,7 +103,7 @@ footer{background:var(--k);color:#fff;padding:10px 16px;display:flex;justify-con
 <script>
 const $=id=>document.getElementById(id),F=['Original','Cheese','BBQ','Paprika','Tomyam','Hot n Spicy','Salted Egg','Kari'],FC=[0xf2b33d,0xffd21f,0x7a3016,0xc2361a,0xef7a2e,0xd92b16,0xf4e08a,0xb8860b];
 const L=[{n:'Taman Harmoni',r:10,c:5,s:0,d:'Santai, sabar tinggi',w:50},{n:'Pekan Sri Damai',r:25,c:9,s:0,d:'Ramai dan laju',w:40},{n:'Dataran Bandar',r:40,c:13,s:3,d:'Buka bila 3 bintang',w:36}];
-let S={m:100,day:1,stok:20,price:5,n:5,star:2.5,site:0,radio:false,stove:false,fm:-1,qr:false,pekerja:false};
+let S={m:100,day:1,stok:20,price:5,n:5,star:2.5,site:0,radio:false,stove:false,fm:-1,qr:false,pekerja:false,payung:false,tapis:false,emas:[],gadai:[]};
 const asal={...S};let kunci=null;
 const save=()=>{if(!kunci)return;try{localStorage.setItem(kunci,JSON.stringify(S))}catch(e){}};
 // autosave: setiap saat, selepas setiap tekan, dan bila tab ditutup
@@ -111,6 +113,18 @@ function btn(el,t,fn,off){const b=document.createElement('button');b.textContent
 function card(html,on){const d=document.createElement('div');d.className='c'+(on?' on':'');d.innerHTML='<div>'+html+'</div>';$('list').append(d);return d}
 const head=t=>{const h=document.createElement('h2');h.textContent=t;$('list').append(h)};
 const act=fn=>()=>{fn();menu()};
+// aset emas. Harga rujukan Public Gold, 2/1/2027 (RM segram)
+const HARGA_EMAS={999:516,916:491},
+BARANG=[['Gold bar','bar',999,1],['Gold bar','bar',999,5],['Gold bar','bar',999,10],['Cincin','cincin',916,2],['Cincin','cincin',916,4],['Gelang','gelang',916,10],['Gelang','gelang',916,20]];
+function ikonEmas(j){const b=j=='bar'?'<path d="M8 34l8-20h28l8 20z" fill="#f2c12e" stroke="#8a6200" stroke-width="2"/><path d="M19 19h22" stroke="#fff3b0" stroke-width="3"/>':j=='cincin'?'<circle cx="30" cy="27" r="13" fill="none" stroke="#e0a81c" stroke-width="5"/><path d="M30 5l7 8-7 7-7-7z" fill="#fff3b0" stroke="#8a6200"/>':'<ellipse cx="30" cy="22" rx="23" ry="15" fill="none" stroke="#e0a81c" stroke-width="7"/><ellipse cx="30" cy="22" rx="23" ry="15" fill="none" stroke="#fff3b0" stroke-width="2" stroke-dasharray="4 5"/>';
+ return '<svg viewBox="0 0 60 44" width="54" height="40" style="vertical-align:middle">'+b+'</svg>'}
+const teksResit=e=>'<div style="border:2px dashed #8a6200;border-radius:8px;padding:8px;margin:6px 0;background:#fff"><b>RESIT #'+e.no+'</b><br>'+e.masa+' · Malam ke-'+e.malam+'<br>'+e.nama+' '+e.karat+' · '+e.g+' g × RM'+e.seg+'<br><b>Jumlah: RM'+e.jumlah+'</b></div>';
+let lihatAset='';
+// gadai gaya Ar-Rahnu: pinjaman 70% nilai emas, upah simpan 2% masa tebus
+function gadaiEmas(i){const e=S.emas[i],tebus=!!e.gadai,pinjam=tebus?e.gadai.pinjam:Math.floor(e.g*HARGA_EMAS[e.karat]*.7),upah=Math.ceil(pinjam*.02);
+ if(tebus&&S.m<pinjam+upah)return;S.m+=tebus?-(pinjam+upah):pinjam;
+ S.emas=S.emas.map((x,j)=>j==i?{...x,gadai:tebus?null:{pinjam}}:x);
+ S.gadai=[...(S.gadai||[]),'<b>'+(tebus?'RESIT TEBUS':'SURAT GADAI')+' #'+((S.gadai||[]).length+1)+'</b><br>'+new Date().toLocaleString('ms-MY')+' · Malam ke-'+S.day+'<br>'+e.nama+' '+e.karat+' · '+e.g+' g<br>'+(tebus?'Pinjaman RM'+pinjam+' + upah simpan RM'+upah+'<br><b>Dibayar: RM'+(pinjam+upah)+'</b>':'<b>Diterima: RM'+pinjam+'</b><br>Tebus: RM'+(pinjam+upah))]}
 function shopItem(name,info,cost,owned,fn){btn(card('<b>'+name+'</b><br>'+info),owned?'Ada ✔':'RM'+cost,act(()=>{S.m-=cost;fn()}),owned||S.m<cost)}
 const bil=l=>Math.max(3,l.c-(S.price-5)*(S.price>5?2:1));
 function menu(){
@@ -128,11 +142,22 @@ function menu(){
  head('Kedai');
  if(S.n<8)shopItem('Perisa '+F[S.n],'Menu baru',100+(S.n-5)*50,false,()=>S.n++);
  btn(card('<b>Radio</b><br>Pelanggan sabar sikit'),'Coming soon',()=>{},true);
- shopItem('Kompor laju','Goreng lebih cepat',120,S.stove,()=>S.stove=true);
+ shopItem('Penapis minyak','Tauhu lambat hangus',90,S.tapis,()=>S.tapis=true);
+ shopItem('Payung','Pelanggan sabar lebih lama, lebih-lebih masa hujan',100,S.payung,()=>S.payung=true);
+ shopItem('Dapur laju','Goreng lebih cepat',120,S.stove,()=>S.stove=true);
  shopItem('QR Pay','Kurang pelanggan bayar cash',50,S.qr,()=>S.qr=true);
  btn(card('<b>Pekerja</b><br>Jaga minyak, tauhu tak hangus'),'Coming soon',()=>{},true);
 
  if(S.stok?S.m+5*Math.floor((S.stok-1)/5)<L[0].r:S.m<L[0].r+5)btn($('list'),'Mula semula',act(()=>Object.assign(S,{m:100,stok:20,day:1,star:2.5,site:0})));
+ head('Aset emas');
+ {const milik=S.emas||[],gram=milik.reduce((a,e)=>a+e.g,0),d=card('Emas anda: <b>'+gram+' g</b><br>999 RM516/g · 916 RM491/g');
+  btn(d,'Check emas',act(()=>lihatAset=lihatAset=='check'?'':'check'));btn(d,'Resit',act(()=>lihatAset=lihatAset=='resit'?'':'resit'));
+  if(lihatAset=='check'){if(!milik.length)card('Belum ada emas.');
+   milik.forEach((e,i)=>{const pinjam=e.gadai?e.gadai.pinjam:Math.floor(e.g*HARGA_EMAS[e.karat]*.7),bayar=pinjam+Math.ceil(pinjam*.02),c=card(ikonEmas(e.jenis)+'<br><b>'+e.nama+' '+e.g+' g</b> ('+e.karat+')'+(e.gadai?'<br>🔒 Sedang digadai':''));
+    btn(c,e.gadai?'Tebus RM'+bayar:'Gadai +RM'+pinjam,act(()=>gadaiEmas(i)),!!e.gadai&&S.m<bayar)})}
+  if(lihatAset=='resit')card(milik.length?[...(S.gadai||[])].reverse().map(t=>'<div style="border:2px dashed #8a6200;border-radius:8px;padding:8px;margin:6px 0;background:#fff;color:#3d2110">'+t+'</div>').join('')+[...milik].reverse().map(teksResit).join(''):'Belum ada resit.');
+  BARANG.forEach(([nama,jenis,karat,g])=>{const harga=g*HARGA_EMAS[karat],c=card(ikonEmas(jenis)+'<br><b>'+nama+' '+g+' g</b><br>Emas '+karat);
+   btn(c,'RM'+harga,act(()=>{S.m-=harga;S.emas=[...(S.emas||[]),{no:(S.emas||[]).length+1,nama,jenis,karat,g,seg:HARGA_EMAS[karat],jumlah:harga,malam:S.day,masa:new Date().toLocaleString('ms-MY')}];lihatAset='resit'}),S.m<harga)})}
  $('list').scrollTop=y;
  $('go').disabled=!S.stok||S.m<L[S.site].r;
 }
@@ -166,7 +191,7 @@ const hits=[];
 function St(n,x,z){const g=new THREE.Group();g.position.set(x,0,z);g.userData={n};scene.add(g);hits.push(g);return g}
 function plate(t,col,x,z){text(t,col,.8,.24,x,.72,z-.5).rotation.x=-.9}
 function cubes(parent,n){const g=new THREE.Group();parent.add(g);for(let i=0;i<n;i++)M(B(.19,.19,.19),0xfff4d8,(i%3-1)*.21,0,i<3?-.11:.11,g);return g}
-let g=St('tahu',-3.25,1.6);M(B(1,.1,.75),0xcfd6da,0,.05,0,g);cubes(g,6).position.y=.2;plate('Tauhu','#6b3816',-3.25,2.1);
+let g=St('tahu',-3.25,1.6);M(B(1,.1,.75),0xcfd6da,0,.05,0,g);cubes(g,6).position.y=.2;{const k=new THREE.Mesh(new THREE.BoxGeometry(1.15,.8,1.15),new THREE.MeshBasicMaterial());k.visible=false;k.position.set(0,.3,.15);g.add(k)}plate('Tauhu','#6b3816',-3.25,2.1);
 g=St('tepung',-2.1,1.6);M(C(.48,.32,.32),0x2e86c1,0,.16,0,g);M(C(.43,.43,.05),0xfff0c2,0,.32,0,g);plate('Tepung','#2f6b4f',-2.1,2.1);
 M(B(2.55,.3,.95),0x8c9bb5,-2.3,.15,.45);
 const slots=[-3.12,-2.3,-1.48].map((x,i)=>{const g=St('slot',x,.45);g.userData.i=i;M(B(.76,.06,.8),0xf2b51d,0,.32,0,g);M(B(.04,.12,.9),0xe8edf5,.41,.36,0,g);M(O(.07),0xc4342a,0,.12,.5,g);
@@ -202,7 +227,7 @@ const paint=(g,c)=>g.children.forEach(m=>m.material.color.set(c));
 const hint=t=>$('hint').textContent=t;
 function hud(){$('cash').textContent='RM'+S.m;$('count').textContent='Stok '+S.stok+' ＋';$('star').textContent='★ '+S.star.toFixed(1)}
 function drop(i,h){const q=slots[i];q.h=h;q.food.visible=q.ring.visible=h!==null}
-$('go').onclick=()=>{const l=L[S.site];S.m-=l.r;const r=Math.random(),acara=r<.55?'':r<.7?'hujan':r<.85?'gaji':'vip';N={left:999,masa:0,l,sales:0,served:0,hilang:0,hangus:0,guna:0,dulang:[],acara,vip:acara=='vip'};raw=0;mentah.visible=false;dul.children.filter(c=>c.userData.tauhu).forEach(c=>dul.remove(c));slots.forEach((q,i)=>drop(i,null));jam();$('menu').hidden=true;$('play').hidden=false;makeJars();pandang=1;size();next();if(acara)umum(ACARA[acara])};
+$('go').onclick=()=>{const l=L[S.site];S.m-=l.r;const r=Math.random(),acara=r<.55?'':r<.7?'hujan':r<.85?'gaji':'vip';N={left:999,masa:0,l,sales:0,served:0,hilang:0,hangus:0,guna:0,dulang:[],simpan:[],acara,vip:acara=='vip'};raw=0;mentah.visible=false;dul.children.filter(c=>c.userData.tauhu).forEach(c=>dul.remove(c));slots.forEach((q,i)=>drop(i,null));jam();$('menu').hidden=true;$('play').hidden=false;makeJars();pandang=1;size();next();if(acara)umum(ACARA[acara])};
 const ACARA={hujan:'🌧 Hujan lebat, kurang pelanggan',gaji:'💰 Hari gaji, ramai pelanggan',vip:'⭐ Malam ada VIP, tip RM5'};
 function umum(t){const d=document.createElement('div');d.className='pill';d.textContent=t;d.style.cssText='position:fixed;left:50%;top:38%;transform:translateX(-50%);z-index:50;width:max-content;max-width:85%;text-align:center;pointer-events:none';document.body.append(d);setTimeout(()=>d.remove(),3500)}
 function end(){batalTutup();const n=N;N=null;S.day++;$('play').hidden=true;$('menu').hidden=false;menu();const c=card('<b>Gerai tutup</b><br>Dilayan '+n.served+', jualan RM'+n.sales+', sewa RM'+n.l.r+', modal tauhu RM'+n.guna+'<br>Untung bersih RM'+(n.sales-n.l.r-n.guna)+'<br>Pelanggan hilang: '+n.hilang+' · Tauhu hangus: '+n.hangus,true);$('list').prepend(c);$('list').scrollTop=0}
@@ -216,31 +241,64 @@ $('quit').onclick=()=>{if(!tamat())return;if(sahTutup)return end();$('quit').tex
 function next(){
  slots.forEach((q,i)=>{if(q.h>90){buang(q);drop(i,null);N.hangus+=q.bil}});
  if(tamat())return end();
- const o=N.o={f:Math.random()*S.n|0,s:Math.random()<.6};o.max=o.t=(N.l.w+20)*(S.radio?1.1:1)*(1-(S.price-5)*.08);o.qr=S.qr&&Math.random()<.75;const u=Math.random();o.paid=u<.7?10:u<.9?20:50;o.vip=N.vip;N.vip=false;bt=0;
+ const o=N.o={f:Math.random()*S.n|0,s:Math.random()<.6};o.max=o.t=(N.l.w+20)*(S.radio?1.1:1)*(S.payung?(N.acara=='hujan'?1.25:1.1):1)*(1-(S.price-5)*.08);o.qr=S.qr&&Math.random()<.75;const u=Math.random();o.paid=u<.7?10:u<.9?20:50;o.vip=N.vip;N.vip=false;bt=0;o.kritik=Math.random()<.12;
  step=0;shakes=0;intro=3;tahu.visible=false;N.q=N.q||[];if(N.tiba===undefined)N.tiba=3+Math.random()*3;const ada=N.q.length>0,depan=ada?N.q.shift():Math.random()*99|0;if(chars.length)dress(cu,depan,4,-1.9);cu.position.set(ada?BARIS[0][0]:-4,0,ada?BARIS[0][1]:-.9);qg.forEach((g,i)=>{g.visible=i<N.q.length;if(!g.visible)return;if(chars.length)dress(g,N.q[i],4,-1.9);g.position.set(BARIS[i+1][0],0,BARIS[i+1][1])});$('baki').hidden=$('meter').hidden=true;
  const who=['Tok Wan','Kak Ita','Abang Din','Mak Su','Adik Lia'][Math.random()*5|0],col=new THREE.Color().setHSL(Math.random(),.55,.45);
  body.material.color.copy(col);const girl=/Kak|Mak|Lia/.test(who);hat.material.color.copy(girl?col:new THREE.Color(who=='Tok Wan'?0xffffff:0x23150d));hat.scale.setScalar(girl?1.07:1);glass.visible=who=='Tok Wan'||who=='Mak Su';
- $('say').textContent=(o.vip?'⭐ VIP · ':'')+'Pelanggan'+': “'+F[o.f]+' satu, '+(o.s?'letak':'taknak')+' sambal.”'+(o.s?' (+RM1)':'');hint('Tauhu → tepung → petak minyak');hud();
+ $('say').textContent=(o.kritik?'🧐 Pengkritik makanan · ':'')+(o.vip?'⭐ VIP · ':'')+'Pelanggan'+': “'+F[o.f]+' satu, '+(o.s?'letak':'taknak')+' sambal.”'+(o.s?' (+RM1)':'');hint('Tauhu → tepung → petak minyak');hud();
 }
-function lose(t){N.hilang++;S.star=Math.max(1,S.star-.2);next();if(N)hint(t)}
+// pengkritik: silap sikit pun ditegur
+function ulasKritik(o,silapBaki){if(!o.kritik)return '';const a=[];
+ if(o.hangus)a.push('tauhu hangus');else if(o.h>75)a.push('tauhu terlebih goreng');
+ if(o.simpanan)a.push('tauhu dah sejuk');if(o.silap)a.push('tersalah perisa tadi');
+ if(o.t<o.max*.6)a.push('lambat sangat');if(silapBaki)a.push('kira baki pun silap');
+ S.star=a.length?Math.max(1,S.star-Math.min(.5,.15*a.length)):Math.min(5,S.star+.5);if(!a.length)S.m+=5;
+ return a.length?'🧐 Pengkritik: '+a.join(', ')+'!':'🧐 Pengkritik: Sempurna! Bintang naik, +RM5'}
+function lose(t){if(N.o.kritik){S.star=Math.max(1,S.star-.3);t='🧐 Pengkritik: Teruk! Saya tak dapat makan pun!'}N.hilang++;S.star=Math.max(1,S.star-.2);next();if(N)hint(t)}
 function tap(u){
  if(!N||step==8)return;if(intro>0){intro=0;return}const n=u.n;
- if(n=='tahu'){if(raw||!S.stok)return;salut=0;N.isi=Math.min(3,S.stok);S.stok-=N.isi;N.guna+=N.isi;raw=1;mentah.visible=true;mentah.position.set(-.95,.55,1.5);paint(mentah,0xfff4d8);hint('Salut bancuhan tepung');hud()}
+ if(n=='tahu'){if(raw)return hint(raw==1?'Salut dulu tauhu yang ada di tepung':'Masukkan dulu tauhu bertepung ke dalam minyak');if(!S.stok)return hint('Stok habis! Tekan butang Stok ＋ di atas ☝️');salut=0;N.isi=Math.min(3,S.stok);S.stok-=N.isi;N.guna+=N.isi;raw=1;mentah.visible=true;mentah.position.set(-3.25,.55,1.6);paint(mentah,0xfff4d8);hint('Salut bancuhan tepung');hud()}
  else if(n=='tepung'&&raw==1){raw=2;mentah.position.set(-2.1,.55,1.6);paint(mentah,0xffe9ad);hint('Pilih petak minyak kosong')}
  else if(n=='slot'){const q=slots[u.i];
   if(q.h===null){if(raw==2){raw=0;mentah.visible=false;q.bil=N.isi;drop(u.i,0);hint('Tunggu garing. Boleh masak lagi!')}return}
   if(q.h<60)return hint('Masih mentah lagi...');if(q.h>90){buang(q);drop(u.i,null);N.hangus+=q.bil;return hint('Tauhu hangus dibuang')}if(N.dulang.length+q.bil>9)return hint('Dulang penuh');
-  for(let i=0;i<q.bil;i++){const f=q.food.clone();f.traverse(m=>{if(m.material)m.material=m.material.clone()});f.scale.setScalar(.34);f.visible=true;f.userData.tauhu=true;dul.add(f);N.dulang.push({f,hangus:false})}
+  for(let i=0;i<q.bil;i++){const f=q.food.clone();f.traverse(m=>{if(m.material)m.material=m.material.clone()});f.scale.setScalar(.34);f.visible=true;f.userData.tauhu=true;dul.add(f);N.dulang.push({f,hangus:false,h:q.h})}
   susun();drop(u.i,null);hint('Tauhu masuk dulang')}
- else if(n=='dulang'){if(step)return;if(!N.dulang.length)return hint('Dulang kosong');
-  const d=N.dulang.splice(Math.max(0,N.dulang.findIndex(d=>!d.hangus)),1)[0];N.o.good=!d.hangus;N.o.hangus=d.hangus;tahu.visible=true;d.f.getWorldPosition(tahu.position);paint(tahu,d.f.children[0].material.color);dul.remove(d.f);susun();goal.set(.9,.98,1.95);step=1;hint('Masukkan tahu dalam balang')}
+ else if(n=='dulang'){if(step)return hint('Siapkan order yang ada dulu');if(!N.dulang.length)return hint('Dulang kosong');
+  const d=N.dulang.splice(Math.max(0,N.dulang.findIndex(d=>!d.hangus)),1)[0];N.o.good=!d.hangus;N.o.h=d.h;N.o.simpanan=false;N.o.hangus=d.hangus;tahu.visible=true;d.f.getWorldPosition(tahu.position);paint(tahu,d.f.children[0].material.color);dul.remove(d.f);susun();goal.set(.9,.98,1.95);step=1;hint('Masukkan tahu dalam balang')}
  else if(step==1&&n=='bekas'){tm=tb=0;step=2;hint('Pilih balang perisa')}
- else if(step==2&&n=='jar'&&N.o.got===undefined){if(u.i!=N.o.f){N.o.t-=5;return hint('Salah perisa! Tengok order semula')}N.o.got=u.i;asalWarna.copy(tahu.children[0].material.color);tm=1;hint('Goncang 5 kali')}
- else if(step==2&&n=='bekas'){if(N.o.got===undefined||tm<2.2)return;wob=1;shakes++;paint(tahu,asalWarna.clone().lerp(new THREE.Color(FC[N.o.got]),shakes/5));hint('Goncang '+shakes+'/5');if(shakes==5){step=3;hint('Masukkan tahu dalam bekas')}}
+ else if(step==2&&n=='jar'&&N.o.got===undefined){N.o.got=u.i;if(u.i!=N.o.f)N.o.silap=true;asalWarna.copy(tahu.children[0].material.color);tm=1;hint(u.i==N.o.f?'Goncang 5 kali':'Perisa lain! Goncang, lepas tu simpan')}
+ else if(step==2&&n=='bekas'){if(N.o.got===undefined||tm<2.2)return;wob=1;shakes++;paint(tahu,asalWarna.clone().lerp(new THREE.Color(FC[N.o.got]),shakes/5));hint('Goncang '+shakes+'/5');if(shakes==5){step=3;hint(N.o.got==N.o.f?'Masukkan tahu dalam bekas':'Tekan Simpan di tepi skrin')}}
  else if(step==3&&n=='mangkuk'&&!N.o.bekas){if(tb<.4)return;N.o.bekas=true;hint('Bekas dah siap. Tekan plastik')}
- else if(step==3&&n=='plastik'&&N.o.bekas&&!N.o.plastik){if(tMasuk<1)return;if(N.o.got!=N.o.f)return lose('Salah order 😤');N.o.plastik=true;if(N.o.s)hint('Sekarang tekan sambal');else siapOrder()}
+ else if(step==3&&n=='plastik'&&N.o.bekas&&!N.o.plastik){if(tMasuk<1)return;if(N.o.got!=N.o.f)return hint('Salah perisa, tekan Simpan di tepi');N.o.plastik=true;if(N.o.s)hint('Sekarang tekan sambal');else siapOrder()}
  else if(step==3&&n=='sambal'&&N.o.plastik&&N.o.s){N.o.sambal=true;siapOrder()}
 }
+// payung: satu di belakang setiap meja
+const payung=new THREE.Group();scene.add(payung);payung.visible=false;
+for(const x of [-3.9,3.9]){const g=new THREE.Group();g.position.set(x,0,-.45);payung.add(g);
+ const bahan=c=>new THREE.MeshStandardMaterial({color:c,roughness:.8,side:THREE.DoubleSide});
+ const letakkan=(geo,m,y)=>{const o=new THREE.Mesh(geo,m);o.position.y=y;g.add(o);return o};
+ [0xd9202e,0x1f35b5,0xffe014,0x1f35b5,0xd9202e,0x1f7a3a,0xd9202e,0xffe014].forEach((c,i)=>{const m=bahan(c),a=i*Math.PI/4;
+  letakkan(new THREE.CylinderGeometry(.03,1.45,.6,2,1,true,a,Math.PI/4),m,2.85);letakkan(new THREE.CylinderGeometry(1.45,1.47,.18,2,1,true,a,Math.PI/4),m,2.46)});
+ const besi=bahan(0xaab0b8),hitam=bahan(0x17181b);
+ letakkan(new THREE.CylinderGeometry(.045,.045,5.1,10),besi,.6);letakkan(new THREE.SphereGeometry(.08,10,8),besi,3.2);
+ for(const b of [0,Math.PI/2]){const k=letakkan(new THREE.BoxGeometry(1.3,.06,.08),hitam,-1.84);k.rotation.y=b+Math.PI/4}}
+// simpanan tepi skrin, maksimum 5
+const rak=document.createElement('div');rak.id='rak';$('play').append(rak);let rakLama='';
+function lukisRak(){
+ const on=!!N&&intro<=0,salah=on&&step==3&&!N.o.plastik,key=N?JSON.stringify([N.simpan,step,salah,N.o&&N.o.f,on]):'';
+ if(key==rakLama)return;rakLama=key;rak.innerHTML='';if(!N)return;
+ for(let i=0;i<5;i++){const d=N.simpan[i],b=document.createElement('button');b.textContent=d?F[d.f]:'·';
+  if(d){b.style.background='#'+new THREE.Color(FC[d.f]).getHexString();if(on&&step==0&&d.f==N.o.f)b.className='padan';b.onclick=()=>ambilSimpan(i)}else b.disabled=true;
+  rak.append(b)}
+ if(salah){const penuh=N.simpan.length>=5,b=document.createElement('button');b.textContent=penuh?'Buang':'＋ Simpan';b.className='padan';b.onclick=simpan;rak.append(b)}}
+function simpan(){if(!N||step!=3||N.o.plastik)return;
+ if(N.simpan.length<5){N.simpan.push({f:N.o.got,hangus:!!N.o.hangus});hint('Disimpan. Buat satu lagi')}else hint('Simpanan penuh, dibuang');
+ delete N.o.got;N.o.bekas=N.o.hangus=false;step=0;shakes=0;tm=tb=0;tahu.visible=false}
+function ambilSimpan(i){if(!N)return;if(intro>0){intro=0;return}if(step!=0)return hint('Siapkan dulu yang tengah dibuat');
+ const d=N.simpan[i];if(d.f!=N.o.f)return hint('Pelanggan tak minta perisa ni');
+ N.simpan.splice(i,1);Object.assign(N.o,{got:d.f,good:!d.hangus,hangus:d.hangus,bekas:true,plastik:true,simpanan:true});step=3;tahu.visible=false;
+ if(N.o.s)hint('Sekarang tekan sambal');else siapOrder()}
 function siapOrder(){step=8;
  if(N.o.hangus){N.o.qr=false;N.o.marah=5;$('say').textContent='Pelanggan: “Ew, apa benda ni? Arang ke?”';hint('Tauhu hangus 😖');return}
  if(N.o.qr){bt=0;hint('Pelanggan nak bayar guna QR')}else change(0)}
@@ -256,7 +314,7 @@ function change(give,list=[]){
  const p=S.price+(N.o.s?1:0),paid=N.o.paid,el=$('baki');el.hidden=false;el.innerHTML='<div class="skrin"><span>Harga<b>RM'+p+'</b></span><span>bayar<b>RM'+paid+'</b></span><span>Baki<b>RM'+give+'</b></span></div><div class="dulang">'+list.map(nota).join('')+'</div>';hint('Kira baki');
  const laci=document.createElement('div');laci.className='laci';el.append(laci);
  [20,10,5,1].forEach(v=>{const b=btn(laci,'',()=>change(give+v,[...list,v]));b.className='wang';b.setAttribute('aria-label','+RM'+v);b.innerHTML=nota(v)+'<em>RM'+v+'</em>'});btn(el,'Reset',()=>change(0)).className='kunci batal';
- const ok=btn(el,'Serah',()=>{if(give<paid-p){reaksi('kurang');return hint('Baki tak cukup')}const o=N.o,net=paid-give+(o.good&&give==paid-p?2:0)+(o.vip?5:0);S.m+=net;N.sales+=net;N.served++;S.star=Math.min(5,S.star+(o.good?.1:0));save();reaksi(give==paid-p?'betul':'lebih');next();hint((give==paid-p?'Terima kasih! +RM':'Terlebih baki! +RM')+net)});
+ const ok=btn(el,'Serah',()=>{if(give<paid-p){reaksi('kurang');return hint('Baki tak cukup')}const o=N.o,net=paid-give+(o.good&&give==paid-p?2:0)+(o.vip?5:0);S.m+=net;N.sales+=net;N.served++;S.star=Math.min(5,S.star+(o.good?.1:0));const ulas=ulasKritik(o,give!=paid-p);save();reaksi(give==paid-p?'betul':'lebih');next();hint(ulas||(give==paid-p?'Terima kasih! +RM':'Terlebih baki! +RM')+net)});
  ok.className='kunci ok';
 }
 const ray=new THREE.Raycaster();
@@ -298,7 +356,7 @@ tap=function(u){if(N&&intro<=0){if(raw==1&&u.n=='tepung'){if(!salut){salut=1;hin
   if(raw==1&&salut&&step!=2){salut+=Math.hypot(x-j.x,y-j.y)/2;j.x=x;j.y=y;if(salut>=300){salut=300;tapTerus({n:'tepung'})}}
   else if(step==2&&j.balang){const dx=x-j.x,dy=y-j.y,v=Math.abs(dx)>Math.abs(dy)?dx:dy;if(Math.abs(v)<20)return;j.x=x;j.y=y;const a=Math.sign(v);if(a!=j.arah){j.arah=a;tapTerus({n:'bekas'})}}};
  c.onpointerup=e=>{if(j){const dx=e.clientX-j.x0,dy=e.clientY-j.y0;
-   if(!j.gerak)tekan(e);else if(!(raw==1&&salut)&&!j.balang&&Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)pergi(dx<0?1:-1)}j=null};c.onpointercancel=()=>{j=null};
+   if(!j.gerak||Math.hypot(dx,dy)<30&&!(raw==1&&salut)&&!j.balang)tekan(e);else if(!(raw==1&&salut)&&!j.balang&&Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)pergi(dx<0?1:-1)}j=null};c.onpointercancel=()=>{j=null};
  $('next').onclick=()=>{if(intro>0)intro=0}}
 // kamera: 1 = hadap pelanggan, 0 = pandangan masak
 let intro=0,pandang=1;
@@ -327,6 +385,7 @@ function want(){if(!N||step==8)return null;const w=(label,x,z,n,i)=>({label,x,z,
  if(step==1)return w('Masuk balang',.9,1.95,'bekas');
  if(step==2&&N.o.got===undefined){const f=N.o.f;return w('Letak perisa '+F[f],jars[f].position.x,jars[f].position.z,'jar',f)}
  if(step==2)return w('Goncang ('+shakes+'/5)',.9,1.95,'bekas');
+ if(step==3&&N.o.got!=N.o.f)return w(N.simpan.length<5?'Simpan (di tepi skrin)':'Buang (di tepi skrin)',.9,1.95,'');
  if(step==3)return !N.o.bekas?w('Masuk bekas',2.03,1.95,'mangkuk'):!N.o.plastik?w('Masuk plastik',2.95,1.95,'plastik'):w('Letak sambal kicap',3.85,1.95,'sambal');
  const r=slots.findIndex(q=>q.h>=60),e=slots.findIndex(q=>q.h===null),busy=slots.some(q=>q.h!==null);
  if(r>=0&&(N.dulang.length+slots[r].bil<=9||slots[r].h>90))return w(slots[r].h>90?'Buang tauhu hangus':'Angkat tauhu',x(r),.45,'slot',r);
@@ -701,7 +760,7 @@ function animQR(dt){standQR.visible=!!S.qr;const bayar=N&&step==8&&N.o.qr;fon.vi
   o.getObjectByName('Bip01_R_Hand').getWorldPosition(fon.position);fon.position.y+=.13;fon.position.z+=.08}
  fon.rotation.x=.15;
  if(bt>2.6)hint('Scan… bip!');
- if(bt>4){const q=N.o,net=S.price+(q.s?1:0)+(q.good?2:0)+(q.vip?5:0);S.m+=net;N.sales+=net;N.served++;S.star=Math.min(5,S.star+(q.good?.1:0));save();reaksi('betul');next();hint('Bayaran QR diterima! +RM'+net)}}
+ if(bt>4){const q=N.o,net=S.price+(q.s?1:0)+(q.good?2:0)+(q.vip?5:0);S.m+=net;N.sales+=net;N.served++;S.star=Math.min(5,S.star+(q.good?.1:0));const ulas=ulasKritik(q,false);save();reaksi('betul');next();hint(ulas||'Bayaran QR diterima! +RM'+net)}}
 // tetapan grafik
 var bingkai=0;
 var mutu='high';try{mutu=localStorage.getItem('tauhuGrafik')||(matchMedia('(pointer:coarse)').matches?'medium':'high')}catch(e){}
@@ -723,14 +782,14 @@ setGrafik(mutu);
  N.masa+=dt;jam();
  if(step<8&&intro<=0){N.o.t-=dt;if(N.o.t<=0)return lose('Pelanggan dah pergi 😔')}
  $('pat').style.width=N.o.t/N.o.max*100+'%';
- slots.forEach((q,j)=>{if(q.h===null)return;const h=q.h=Math.min(S.pekerja?85:100,q.h+masakDt*(S.stove?14:10));
+ slots.forEach((q,j)=>{if(q.h===null)return;const h=q.h=Math.min(S.pekerja?85:100,q.h+masakDt*(S.stove?14:10)*(S.tapis&&q.h>=60?.5:1));
   paint(q.food,new THREE.Color(0xffe9ad).lerp(new THREE.Color(h>90?0x3a1a08:0xd98a1c),Math.min(1,h/70)));q.food.position.y=.43+Math.sin(t/90+j)*.025;
   const c=q.cv.getContext('2d');c.clearRect(0,0,64,64);c.lineWidth=11;c.strokeStyle='#fff';c.beginPath();c.arc(32,32,25,0,7);c.stroke();c.strokeStyle=h>90?'#d9402b':h>=60?'#1f9d55':'#f2a11d';c.beginPath();c.arc(32,32,25,-1.57,-1.57+h*.0628);c.stroke();q.tx.needsUpdate=true});
  walkers.forEach((w,j)=>{const v=w.userData.v;w.rotation.y=v>0?1.57:-1.57;animate(w,t,j,true);w.position.x+=w.userData.v*2.5*dt;if(Math.abs(w.position.x)>4.5)w.position.x=-4.5*Math.sign(w.userData.v)});
  const w=intro>0?null:want();arrow.visible=!!w&&S.day==1;const sw=w?Math.sign(w.x):0;if(sw&&sw!=sisiAuto)pergi(sisiAuto=sw);if(w)arrow.position.set(w.x,1.45+Math.sin(t/160)*.12,w.z);
- $('next').hidden=step==8;const tx=step==8&&N.o.qr?'Tunggu bayaran QR…':intro>0?'Ok, jom masak!':w?cara(w):'Tunggu garing...';if($('next').textContent!=tx)$('next').textContent=tx;$('next').disabled=!w&&intro<=0;$('next').classList.toggle('boleh',intro>0);
+ payung.visible=!!S.payung;lukisRak();$('next').hidden=step==8;const habis=!w&&intro<=0&&!S.stok&&!raw&&slots.every(q=>q.h===null);$('count').classList.toggle('habis',habis);const tx=habis?(S.m<5?'Stok habis, duit tak cukup':'Stok habis! Tekan butang Stok ＋ di atas ☝️'):step==8&&N.o.qr?'Tunggu bayaran QR…':intro>0?'Ok, jom masak!':w?cara(w):'Tunggu garing...';if($('next').textContent!=tx)$('next').textContent=tx;$('next').disabled=!w&&intro<=0;$('next').classList.toggle('boleh',intro>0);
  [cu,...sellers,...buyers,...crowd].forEach((g,i)=>animate(g,t,i*1.7,g===cu&&Math.abs(cu.position.x)>.25));
- animQR(dt);
+ animQR(dt);if(!N)return;
  animBalang(dt);animMangkuk(dt);
  if(0&&tahu.position.y<.85&&Math.hypot(tahu.position.x+.55,tahu.position.z-4.15)<.2)tahu.position.y+=dt*3;
  else if(0&&Math.hypot(tahu.position.x-goal.x,tahu.position.z-goal.z)>.12)tahu.position.lerp(atas.set(goal.x,1.05,goal.z),.15);else if(step==1)tahu.position.lerp(goal,.15);
@@ -773,7 +832,7 @@ function lukis(){el.innerHTML='<h2>'+(padam?'Buang balang mana?':'Pilih balang a
  const x=document.createElement('button');x.className='buang';x.textContent=padam?'Batal':'🗑 Buang save';x.onclick=()=>{padam=!padam;sahkan=-1;msg='';lukis()};
  const n=document.createElement('small');n.textContent=msg;n.setAttribute('role','status');el.append(rak,x,n);
  // senarai update: tambah yang terbaru di atas
- const UPDATE=[['2/1/2027','Swipe kiri kanan untuk ke meja sebelah'],['2/1/2027','Radio dan Pekerja: coming soon'],['2/1/2027','Grafik diringankan supaya kurang lag'],['2/1/2027','Dua meja lebar: meja masak dan meja bungkus'],['2/1/2027','Sekali goreng dapat 3 hidangan'],['2/1/2027','Perisa Paprika, susunan meja baru'],['2/1/2027','Dulang tauhu siap goreng'],['2/1/2027','Goreng 3 tauhu serentak'],['2/1/2027','Pelanggan beratur ikut bintang'],['2/1/2027','Laporan malam, acara rawak, Pekerja dibuka'],['2/1/2027','Radio dibuka, pelanggan bayar RM10/RM20/RM50, sahkan sebelum tutup gerai'],['2/1/2027','Customer complain, bekas plastik, new cooking movement'],['1/1/2027','Game launch 🎉']];
+ const UPDATE=[['2/1/2027','Pengkritik makanan datang secara rawak'],['2/1/2027','Upgrade baru: Penapis minyak'],['2/1/2027','Gadai dan tebus emas, Kompor ditukar ke Dapur'],['2/1/2027','Aset: beli emas, check emas dan resit'],['2/1/2027','Upgrade baru: Payung gerai'],['2/1/2027','Simpanan tepi skrin (maksimum 5)'],['2/1/2027','Peringatan bila stok habis, dan pembetulan kedudukan tauhu'],['2/1/2027','Swipe kiri kanan untuk ke meja sebelah'],['2/1/2027','Radio dan Pekerja: coming soon'],['2/1/2027','Grafik diringankan supaya kurang lag'],['2/1/2027','Dua meja lebar: meja masak dan meja bungkus'],['2/1/2027','Sekali goreng dapat 3 hidangan'],['2/1/2027','Perisa Paprika, susunan meja baru'],['2/1/2027','Dulang tauhu siap goreng'],['2/1/2027','Goreng 3 tauhu serentak'],['2/1/2027','Pelanggan beratur ikut bintang'],['2/1/2027','Laporan malam, acara rawak, Pekerja dibuka'],['2/1/2027','Radio dibuka, pelanggan bayar RM10/RM20/RM50, sahkan sebelum tutup gerai'],['2/1/2027','Customer complain, bekas plastik, new cooking movement'],['1/1/2027','Game launch 🎉']];
  $('kemas').innerHTML=UPDATE.map(u=>'<div style="margin-bottom:6px"><b>'+u[0]+'</b> · '+u[1]+'</div>').join('');
  const acc=baca('tauhu-akaun');if(acc&&acc.aktif){const o=document.createElement('button');o.className='buang';o.textContent='Log keluar ('+acc.u+')';o.onclick=()=>{acc.aktif=false;tulis('tauhu-akaun',acc);location.reload()};el.append(o)}}
 function pilih(i,d,kunciSlot){msg='';
@@ -828,7 +887,7 @@ setInterval(()=>{const p=document.getElementById('play'),m=document.getElementBy
 </script>
 <script>
 // bahasa: teks asal BM, diterjemah terus pada paparan
-{const K=[["◀ Meja masak","◀ Cooking table"],["Meja bungkus ▶","Packing table ▶"],["Tauhu hangus dibuang","Burnt tofu thrown away"],["Buang tauhu hangus","Throw away burnt tofu"],["Masukkan tahu dalam balang","Put the tofu in the jar"],["Masuk balang","Into the jar"],["Goncang 5 kali","Shake 5 times"],["Tauhu masuk dulang","Tofu moved to the tray"],["Ambil dari dulang","Take from the tray"],["Dulang penuh","Tray is full"],["Dulang kosong","Tray is empty"],["Jaga minyak, tauhu tak hangus","Watches the oil so tofu never burns"],["Hujan lebat, kurang pelanggan","Heavy rain, fewer customers"],["Hari gaji, ramai pelanggan","Payday, more customers"],["Malam ada VIP, tip RM5","VIP tonight, RM5 tip"],["modal tauhu","tofu cost"],["Untung bersih","Net profit"],["Pelanggan hilang","Customers lost"],["Pelanggan sabar sikit","Customers wait a bit longer"],["Terlebih baki!","Too much change!"],["LACI DUIT","CASH DRAWER"],["Salah perisa! Tengok order semula","Wrong flavour! Check the order again"],["Ew, apa benda ni? Arang ke?","Eww, what is this? Charcoal?"],["Tauhu hangus","Burnt tofu"],["Gaul guna jari sampai penuh", "Stir with your finger until full"], ["Seret jari kiri kanan untuk goncang", "Drag left and right to shake"], ["Gaul guna jari", "Stir with your finger"], ["Goncang guna jari", "Shake with your finger"],["Tekan:","Tap:"],["Masuk bekas","Into the bowl"],["Bekas dah siap. Tekan plastik","Bowl ready. Tap the bag"],["Sekarang tekan sambal","Now tap the sambal"],["Masukkan tahu dalam bekas","Put the tofu in the bowl"],["Salutan","Coating"],["Leret ke atas", "Swipe up"], ["Goncang jari", "Shake your finger"], ["Gosok", "Rub"], ["Seret", "Drag"],["Gosok tepung laju-laju!", "Rub the flour fast!"], ["Leret ke atas, cedok tauhu!", "Swipe up to scoop the tofu!"], ["Pegang dan goncang balang!", "Grab and shake the jar!"], ["PADU!", "AWESOME!"],["satu, letak sambal","one, with sambal"],["satu, taknak sambal","one, no sambal"],["Pelanggan nak bayar guna QR","Customer wants to pay by QR"],["Pelanggan dah pergi","Customer left"],["Pelanggan","Customer"],["Santai, sabar tinggi","Relaxed, patient customers"],["Ramai dan laju","Busy and fast"],["Buka bila 3 bintang","Unlocks at 3 stars"],["Ada ✔","Owned ✔"],["Versi","Version"],["Malam ke-","Night"],["Stok dan harga","Stock and price"],["modal RM1 seketul","cost RM1 each"],["Harga biasa","Normal price"],["Murah, ramai orang","Cheap, more customers"],["Mahal, kurang orang","Expensive, fewer customers"],["pelanggan","customers"],["Harga","Price"],["Tapak malam ini","Tonight's spot"],["Sewa","Rent"],["Kedai","Shop"],["Perisa","Flavour"],["Menu baru","New menu"],["Kompor laju","Fast stove"],["Goreng lebih cepat","Fries faster"],["Kurang pelanggan bayar cash","Fewer customers pay cash"],["Pekerja","Worker"],["Mula semula","Start over"],["Tepung","Flour"],["Tauhu → tepung → petak minyak","Tofu → flour → oil tray"],["Gerai tutup","Stall closed"],["Dilayan","Served"],["jualan","sales"],["Salut bancuhan tepung","Coat in batter"],["Pilih petak minyak kosong","Pick an empty oil tray"],["Tunggu garing. Boleh masak lagi!","Wait till crispy. You can cook more!"],["Masih mentah lagi...","Still raw..."],["Pilih balang perisa","Pick a flavour jar"],["Masuk balang, lepas tu goncang 5 kali","Into the jar, then shake 5 times"],["Goncang","Shake"],["Sambal dah letak. Sentuh plastik","Sambal added. Tap the bag"],["Salah order","Wrong order"],["Baki tak cukup","Not enough change"],["Kira baki","Count the change"],["Baki","Change"],["bayar","paid"],["Serah","Give"],["Terima kasih!","Thank you!"],["Letak perisa","Add flavour"],["Letak sambal kicap","Add soy sambal"],["Masuk plastik","Bag it"],["Angkat tauhu","Lift the tofu"],["Salut tepung","Coat with flour"],["Masuk minyak","Into the oil"],["Ambil tauhu","Take tofu"],["Tauhu","Tofu"],["Bayaran QR diterima!","QR payment received!"],["Tunggu bayaran QR…","Waiting for QR payment…"],["Ok, jom masak!","OK, let's cook!"],["Tunggu garing...","Wait till crispy..."],["Buang balang mana?","Which jar to delete?"],["Pilih balang anda","Pick your jar"],["Tekan lagi","Tap again"],["Load game","Load game"],["Belum dibuka","Not open yet"],["Hari","Day"],["Percuma","Free"],["Batal","Cancel"],["Buang save","Delete save"],["Log keluar","Log out"],["Nama Taukeh","Boss name"],["Buka Semula Gerai","Reopen Your Stall"],["Lesen Gerai Tauhu","Tofu Stall Licence"],["Taukeh dah balik! Sahkan diri dulu.","Welcome back, boss! Verify yourself first."],["Isi borang ni sebelum mula berniaga.","Fill this in before you start selling."],["Mula main","Start playing"],["Masuk","Log in"],["Username sekurang-kurangnya 3 huruf","Username needs at least 3 letters"],["Password sekurang-kurangnya 6 aksara","Password needs at least 6 characters"],["Username atau password salah","Wrong username or password"],["Grafik","Graphics"],["Duit di tangan","Cash in hand"],["Buka gerai","Open stall"],["Tutup","Close"]];
+{const K=[["◀ Meja masak","◀ Cooking table"],["Penapis minyak","Oil filter"],["Tauhu lambat hangus","Tofu burns more slowly"],["Payung","Umbrella"],["Pelanggan sabar lebih lama, lebih-lebih masa hujan","Customers wait longer, especially in the rain"],["Stok habis! Tekan butang Stok ＋ di atas ☝️","Out of stock! Tap the Stock ＋ button above ☝️"],["Stok habis, duit tak cukup","Out of stock, not enough money"],["Meja bungkus ▶","Packing table ▶"],["Tauhu hangus dibuang","Burnt tofu thrown away"],["Buang tauhu hangus","Throw away burnt tofu"],["Masukkan tahu dalam balang","Put the tofu in the jar"],["Masuk balang","Into the jar"],["Goncang 5 kali","Shake 5 times"],["Tauhu masuk dulang","Tofu moved to the tray"],["Ambil dari dulang","Take from the tray"],["Dulang penuh","Tray is full"],["Dulang kosong","Tray is empty"],["Jaga minyak, tauhu tak hangus","Watches the oil so tofu never burns"],["Hujan lebat, kurang pelanggan","Heavy rain, fewer customers"],["Hari gaji, ramai pelanggan","Payday, more customers"],["Malam ada VIP, tip RM5","VIP tonight, RM5 tip"],["modal tauhu","tofu cost"],["Untung bersih","Net profit"],["Pelanggan hilang","Customers lost"],["Pelanggan sabar sikit","Customers wait a bit longer"],["Terlebih baki!","Too much change!"],["LACI DUIT","CASH DRAWER"],["Salah perisa! Tengok order semula","Wrong flavour! Check the order again"],["Ew, apa benda ni? Arang ke?","Eww, what is this? Charcoal?"],["Tauhu hangus","Burnt tofu"],["Gaul guna jari sampai penuh", "Stir with your finger until full"], ["Seret jari kiri kanan untuk goncang", "Drag left and right to shake"], ["Gaul guna jari", "Stir with your finger"], ["Goncang guna jari", "Shake with your finger"],["Tekan:","Tap:"],["Masuk bekas","Into the bowl"],["Bekas dah siap. Tekan plastik","Bowl ready. Tap the bag"],["Sekarang tekan sambal","Now tap the sambal"],["Masukkan tahu dalam bekas","Put the tofu in the bowl"],["Salutan","Coating"],["Leret ke atas", "Swipe up"], ["Goncang jari", "Shake your finger"], ["Gosok", "Rub"], ["Seret", "Drag"],["Gosok tepung laju-laju!", "Rub the flour fast!"], ["Leret ke atas, cedok tauhu!", "Swipe up to scoop the tofu!"], ["Pegang dan goncang balang!", "Grab and shake the jar!"], ["PADU!", "AWESOME!"],["satu, letak sambal","one, with sambal"],["satu, taknak sambal","one, no sambal"],["Pelanggan nak bayar guna QR","Customer wants to pay by QR"],["Pelanggan dah pergi","Customer left"],["Pelanggan","Customer"],["Santai, sabar tinggi","Relaxed, patient customers"],["Ramai dan laju","Busy and fast"],["Buka bila 3 bintang","Unlocks at 3 stars"],["Ada ✔","Owned ✔"],["Versi","Version"],["Malam ke-","Night"],["Stok dan harga","Stock and price"],["modal RM1 seketul","cost RM1 each"],["Harga biasa","Normal price"],["Murah, ramai orang","Cheap, more customers"],["Mahal, kurang orang","Expensive, fewer customers"],["pelanggan","customers"],["Harga","Price"],["Tapak malam ini","Tonight's spot"],["Sewa","Rent"],["Kedai","Shop"],["Perisa","Flavour"],["Menu baru","New menu"],["Dapur laju","Fast stove"],["Goreng lebih cepat","Fries faster"],["Kurang pelanggan bayar cash","Fewer customers pay cash"],["Pekerja","Worker"],["Mula semula","Start over"],["Tepung","Flour"],["Tauhu → tepung → petak minyak","Tofu → flour → oil tray"],["Gerai tutup","Stall closed"],["Dilayan","Served"],["jualan","sales"],["Salut bancuhan tepung","Coat in batter"],["Pilih petak minyak kosong","Pick an empty oil tray"],["Tunggu garing. Boleh masak lagi!","Wait till crispy. You can cook more!"],["Masih mentah lagi...","Still raw..."],["Pilih balang perisa","Pick a flavour jar"],["Masuk balang, lepas tu goncang 5 kali","Into the jar, then shake 5 times"],["Goncang","Shake"],["Sambal dah letak. Sentuh plastik","Sambal added. Tap the bag"],["Salah order","Wrong order"],["Baki tak cukup","Not enough change"],["Kira baki","Count the change"],["Baki","Change"],["bayar","paid"],["Serah","Give"],["Terima kasih!","Thank you!"],["Letak perisa","Add flavour"],["Letak sambal kicap","Add soy sambal"],["Masuk plastik","Bag it"],["Angkat tauhu","Lift the tofu"],["Salut tepung","Coat with flour"],["Masuk minyak","Into the oil"],["Ambil tauhu","Take tofu"],["Tauhu","Tofu"],["Bayaran QR diterima!","QR payment received!"],["Tunggu bayaran QR…","Waiting for QR payment…"],["Ok, jom masak!","OK, let's cook!"],["Tunggu garing...","Wait till crispy..."],["Buang balang mana?","Which jar to delete?"],["Pilih balang anda","Pick your jar"],["Tekan lagi","Tap again"],["Load game","Load game"],["Belum dibuka","Not open yet"],["Hari","Day"],["Percuma","Free"],["Batal","Cancel"],["Buang save","Delete save"],["Log keluar","Log out"],["Nama Taukeh","Boss name"],["Buka Semula Gerai","Reopen Your Stall"],["Lesen Gerai Tauhu","Tofu Stall Licence"],["Taukeh dah balik! Sahkan diri dulu.","Welcome back, boss! Verify yourself first."],["Isi borang ni sebelum mula berniaga.","Fill this in before you start selling."],["Mula main","Start playing"],["Masuk","Log in"],["Username sekurang-kurangnya 3 huruf","Username needs at least 3 letters"],["Password sekurang-kurangnya 6 aksara","Password needs at least 6 characters"],["Username atau password salah","Wrong username or password"],["Grafik","Graphics"],["Duit di tangan","Cash in hand"],["Buka gerai","Open stall"],["Tutup","Close"]];
 const peta=new Map(K),esc=t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 const re=new RegExp('(?<![A-Za-z])('+K.map(a=>a[0]).sort((a,b)=>b.length-a.length).map(esc).join('|')+')(?![A-Za-z])','g');
 let bhs='ms';try{bhs=localStorage.getItem('tauhuBahasa')||'ms'}catch(e){}
