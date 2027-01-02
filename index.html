@@ -19,7 +19,7 @@ header{background:var(--t);color:#fff;padding:12px 16px}h1,h2{margin:0;font-weig
 button{font:800 1rem 'Baloo 2',system-ui,sans-serif;background:var(--y);color:var(--k);border:0;border-radius:14px;box-shadow:0 4px 0 #b98a12;padding:9px 14px}
 button:disabled{opacity:.4}
 footer{background:var(--k);color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center}
-#view{position:absolute;inset:0}canvas{display:block;touch-action:manipulation}
+#view{position:absolute;inset:0}canvas{display:block;touch-action:none}
 .hud{position:relative;display:flex;gap:6px;padding:10px;justify-content:center;flex-wrap:wrap}
 #count{cursor:pointer;background:#ffd23f}#masa{flex-basis:100%;max-width:420px;margin:2px auto 0;display:flex;align-items:center;gap:8px;padding:4px 10px!important;border-radius:12px;background:#2a1a4a;color:#ffe27a;font-weight:800;font-size:12px}#masa div{flex:1;height:10px;border-radius:6px;background:#ffffff33;overflow:hidden}#isimasa{display:block;height:100%;width:0;background:#ffd23f}#quit:disabled{opacity:.45}
 @media (max-width:520px){.hud{gap:4px;padding:8px 4px}.hud>*{padding:6px 7px!important;font-size:13px!important;white-space:nowrap;min-width:0}}
@@ -116,6 +116,7 @@ const bil=l=>Math.max(3,l.c-(S.price-5)*(S.price>5?2:1));
 function menu(){
  if(S.star<L[S.site].s)S.site=0;
  const y=$('list').scrollTop;$('list').innerHTML='';save();
+ if(S.radio){S.radio=false;S.m+=80}if(S.pekerja){S.pekerja=false;S.m+=200}save();
  $('sub').textContent='Versi 23 · Malam ke-'+S.day+' · ★ '+S.star.toFixed(1);$('money').textContent='RM'+S.m;
  head('Stok dan harga');
  let d=card('Tauhu: <b>'+S.stok+'</b><br>modal RM1 seketul');
@@ -126,10 +127,10 @@ function menu(){
  L.forEach((l,i)=>{const c=card('<b>'+l.n+'</b><br>Sewa RM'+l.r+'. '+l.d,S.site==i);if(S.star>=l.s)c.onclick=act(()=>S.site=i);else c.style.opacity=.5});
  head('Kedai');
  if(S.n<8)shopItem('Perisa '+F[S.n],'Menu baru',100+(S.n-5)*50,false,()=>S.n++);
- shopItem('Radio','Pelanggan sabar sikit',80,S.radio,()=>S.radio=true);
+ btn(card('<b>Radio</b><br>Pelanggan sabar sikit'),'Coming soon',()=>{},true);
  shopItem('Kompor laju','Goreng lebih cepat',120,S.stove,()=>S.stove=true);
  shopItem('QR Pay','Kurang pelanggan bayar cash',50,S.qr,()=>S.qr=true);
- shopItem('Pekerja','Jaga minyak, tauhu tak hangus',200,S.pekerja,()=>S.pekerja=true);
+ btn(card('<b>Pekerja</b><br>Jaga minyak, tauhu tak hangus'),'Coming soon',()=>{},true);
 
  if(S.stok?S.m+5*Math.floor((S.stok-1)/5)<L[0].r:S.m<L[0].r+5)btn($('list'),'Mula semula',act(()=>Object.assign(S,{m:100,stok:20,day:1,star:2.5,site:0})));
  $('list').scrollTop=y;
@@ -296,7 +297,8 @@ tap=function(u){if(N&&intro<=0){if(raw==1&&u.n=='tepung'){if(!salut){salut=1;hin
  c.onpointermove=e=>{if(!j||!N)return;const x=e.clientX,y=e.clientY;if(Math.hypot(x-j.x0,y-j.y0)>10)j.gerak=true;
   if(raw==1&&salut&&step!=2){salut+=Math.hypot(x-j.x,y-j.y)/2;j.x=x;j.y=y;if(salut>=300){salut=300;tapTerus({n:'tepung'})}}
   else if(step==2&&j.balang){const dx=x-j.x,dy=y-j.y,v=Math.abs(dx)>Math.abs(dy)?dx:dy;if(Math.abs(v)<20)return;j.x=x;j.y=y;const a=Math.sign(v);if(a!=j.arah){j.arah=a;tapTerus({n:'bekas'})}}};
- c.onpointerup=e=>{if(j&&!j.gerak)tekan(e);j=null};c.onpointercancel=()=>{j=null};
+ c.onpointerup=e=>{if(j){const dx=e.clientX-j.x0,dy=e.clientY-j.y0;
+   if(!j.gerak)tekan(e);else if(!(raw==1&&salut)&&!j.balang&&Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)pergi(dx<0?1:-1)}j=null};c.onpointercancel=()=>{j=null};
  $('next').onclick=()=>{if(intro>0)intro=0}}
 // kamera: 1 = hadap pelanggan, 0 = pandangan masak
 let intro=0,pandang=1;
@@ -701,12 +703,13 @@ function animQR(dt){standQR.visible=!!S.qr;const bayar=N&&step==8&&N.o.qr;fon.vi
  if(bt>2.6)hint('Scan… bip!');
  if(bt>4){const q=N.o,net=S.price+(q.s?1:0)+(q.good?2:0)+(q.vip?5:0);S.m+=net;N.sales+=net;N.served++;S.star=Math.min(5,S.star+(q.good?.1:0));save();reaksi('betul');next();hint('Bayaran QR diterima! +RM'+net)}}
 // tetapan grafik
+var bingkai=0;
 var mutu='high';try{mutu=localStorage.getItem('tauhuGrafik')||(matchMedia('(pointer:coarse)').matches?'medium':'high')}catch(e){}
 function setGrafik(g){mutu=['low','medium','high'].includes(g)?g:'high';try{localStorage.setItem('tauhuGrafik',mutu)}catch(e){}
  const hi=mutu=='high',lo=mutu=='low';
- ren.setPixelRatio(Math.min(devicePixelRatio,hi?2:lo?1:1.5));
- kit.visible=!lo;sun.castShadow=!lo;sun.shadow.mapSize.set(hi?2048:1024,hi?2048:1024);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}
- scene.children.forEach(o=>{if(THREE.Reflector&&o instanceof THREE.Reflector)o.visible=hi});
+ ren.setPixelRatio(Math.min(devicePixelRatio,hi?1.5:lo?.85:1.15));
+ kit.visible=!lo;sun.castShadow=!lo;sun.shadow.mapSize.set(hi?1024:512,hi?1024:512);ren.shadowMap.autoUpdate=false;ren.shadowMap.needsUpdate=true;if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}
+ scene.children.forEach(o=>{if(THREE.Reflector&&o instanceof THREE.Reflector)o.visible=false});
  gred.bahan.uniforms.foto.value=hi?1:0;$('foto').textContent=hi?'Foto ✔':'Foto ✖';$('foto').hidden=lo;
  document.querySelectorAll('[data-g]').forEach(b=>{const on=b.dataset.g==mutu;b.setAttribute('aria-pressed',on);b.style.outline=on?'3px solid #fff':'none';b.textContent=b.dataset.g[0].toUpperCase()+b.dataset.g.slice(1)+(on?' ✔':'')})}
 $('berita').onclick=()=>{const k=$('kemas');k.hidden=!k.hidden;$('berita').setAttribute('aria-expanded',!k.hidden)};
@@ -736,7 +739,8 @@ setGrafik(mutu);
  cu.position.x*=.93;cu.position.z+=(-.9-cu.position.z)*.07;
     if(intro<=0&&(N.tiba-=dt)<=0){N.tiba=(9-S.star+Math.random()*5)*(N.acara=='hujan'?1.6:N.acara=='gaji'?.6:1);const i=N.q.length;if(i<Math.min(Math.max(1,Math.floor(S.star)),N.left)){N.q.push(Math.random()*99|0);const g=qg[i];if(chars.length)dress(g,N.q[i],4,-1.9);g.position.set(BARIS[i][0]-3,0,BARIS[i][1]);g.visible=true}}
     qg.forEach((g,i)=>{const[x,z]=BARIS[i],jalan=Math.abs(g.position.x-x)>.15;g.position.x+=(x-g.position.x)*.05;g.position.z+=(z-g.position.z)*.05;animate(g,t,i*2.3+1,jalan)});
- ren.render(scene,cam);if(mutu!='low'){bloom();grade()}})();
+ if((bingkai=(bingkai+1)%3)==0)ren.shadowMap.needsUpdate=true;
+ ren.render(scene,cam);if(mutu=='high')grade()})();
 if(S.fm>=0)S.fm=-1;
 menu();
 // pilih slot simpanan
@@ -769,7 +773,7 @@ function lukis(){el.innerHTML='<h2>'+(padam?'Buang balang mana?':'Pilih balang a
  const x=document.createElement('button');x.className='buang';x.textContent=padam?'Batal':'🗑 Buang save';x.onclick=()=>{padam=!padam;sahkan=-1;msg='';lukis()};
  const n=document.createElement('small');n.textContent=msg;n.setAttribute('role','status');el.append(rak,x,n);
  // senarai update: tambah yang terbaru di atas
- const UPDATE=[['2/1/2027','Dua meja lebar: meja masak dan meja bungkus'],['2/1/2027','Sekali goreng dapat 3 hidangan'],['2/1/2027','Perisa Paprika, susunan meja baru'],['2/1/2027','Dulang tauhu siap goreng'],['2/1/2027','Goreng 3 tauhu serentak'],['2/1/2027','Pelanggan beratur ikut bintang'],['2/1/2027','Laporan malam, acara rawak, Pekerja dibuka'],['2/1/2027','Radio dibuka, pelanggan bayar RM10/RM20/RM50, sahkan sebelum tutup gerai'],['2/1/2027','Customer complain, bekas plastik, new cooking movement'],['1/1/2027','Game launch 🎉']];
+ const UPDATE=[['2/1/2027','Swipe kiri kanan untuk ke meja sebelah'],['2/1/2027','Radio dan Pekerja: coming soon'],['2/1/2027','Grafik diringankan supaya kurang lag'],['2/1/2027','Dua meja lebar: meja masak dan meja bungkus'],['2/1/2027','Sekali goreng dapat 3 hidangan'],['2/1/2027','Perisa Paprika, susunan meja baru'],['2/1/2027','Dulang tauhu siap goreng'],['2/1/2027','Goreng 3 tauhu serentak'],['2/1/2027','Pelanggan beratur ikut bintang'],['2/1/2027','Laporan malam, acara rawak, Pekerja dibuka'],['2/1/2027','Radio dibuka, pelanggan bayar RM10/RM20/RM50, sahkan sebelum tutup gerai'],['2/1/2027','Customer complain, bekas plastik, new cooking movement'],['1/1/2027','Game launch 🎉']];
  $('kemas').innerHTML=UPDATE.map(u=>'<div style="margin-bottom:6px"><b>'+u[0]+'</b> · '+u[1]+'</div>').join('');
  const acc=baca('tauhu-akaun');if(acc&&acc.aktif){const o=document.createElement('button');o.className='buang';o.textContent='Log keluar ('+acc.u+')';o.onclick=()=>{acc.aktif=false;tulis('tauhu-akaun',acc);location.reload()};el.append(o)}}
 function pilih(i,d,kunciSlot){msg='';
