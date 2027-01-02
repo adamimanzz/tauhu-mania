@@ -21,8 +21,7 @@ button:disabled{opacity:.4}
 footer{background:var(--k);color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center}
 #view{position:absolute;inset:0}canvas{display:block;touch-action:manipulation}
 .hud{position:relative;display:flex;gap:6px;padding:10px;justify-content:center;flex-wrap:wrap}
-#count{cursor:pointer;background:#ffd23f}#jam{background:#2a1a4a;color:#ffe27a;white-space:nowrap}#jam::before{content:'🕕 '}
-#masa{flex-basis:100%;max-width:420px;margin:2px auto 0;display:flex;align-items:center;gap:8px;padding:4px 10px!important;border-radius:12px;background:#2a1a4a;color:#ffe27a;font-weight:800;font-size:12px}#masa div{flex:1;height:10px;border-radius:6px;background:#ffffff33;overflow:hidden}#isimasa{display:block;height:100%;width:0;background:#ffd23f}#quit:disabled{opacity:.45}
+#count{cursor:pointer;background:#ffd23f}#masa{flex-basis:100%;max-width:420px;margin:2px auto 0;display:flex;align-items:center;gap:8px;padding:4px 10px!important;border-radius:12px;background:#2a1a4a;color:#ffe27a;font-weight:800;font-size:12px}#masa div{flex:1;height:10px;border-radius:6px;background:#ffffff33;overflow:hidden}#isimasa{display:block;height:100%;width:0;background:#ffd23f}#quit:disabled{opacity:.45}
 @media (max-width:520px){.hud{gap:4px;padding:8px 4px}.hud>*{padding:6px 7px!important;font-size:13px!important;white-space:nowrap;min-width:0}}
 .pill{background:#fffaf0;border-radius:14px;padding:6px 12px;box-shadow:0 4px 0 #0003;font-weight:800}
 #bubble{position:relative;align-self:center;text-align:center;max-width:80%}
@@ -82,7 +81,7 @@ footer{background:var(--k);color:#fff;padding:10px 16px;display:flex;justify-con
 </div>
 <div class="scr" id="play" hidden>
 <div id="view"></div>
-<div class="hud"><div class="pill" id="cash"></div><div class="pill" id="count"></div><div class="pill" id="star"></div><div class="pill" id="jam"></div><button id="foto">Foto ✔</button><button id="quit">Tutup</button><div id="masa">6 ptg<div role="progressbar" aria-label="Masa berniaga"><i id="isimasa"></i></div>12 mlm</div></div>
+<div class="hud"><div class="pill" id="cash"></div><div class="pill" id="count"></div><div class="pill" id="star"></div><button id="foto">Foto ✔</button><button id="quit">Tutup</button><div id="masa">6 ptg<div role="progressbar" aria-label="Masa berniaga"><i id="isimasa"></i></div>12 mlm</div></div>
 <div class="pill" id="bubble"><div id="say"></div><div class="bar"><i id="pat"></i></div></div>
 <div id="low"><button id="next" style="font-size:1.25rem;width:90%;margin-bottom:8px"></button><br><div id="hint"></div><div class="pill" id="meter"><div class="bar"><span></span><i id="heat"></i></div></div><div class="pill" id="baki"></div></div>
 </div>
@@ -162,7 +161,7 @@ for(let i=0;i<7;i++)M(B(.55,.02,.1),0xffffff,i*1.3-3.9,-1.89,-2.2);
 for(let i=0;i<9;i++){const m=M(O(.09),0xffefb0,i*.6-2.4,2.95-Math.sin(i/8*3.14)*.25,-1.6);m.material.emissive.set(0xffd873)}
 const hits=[];
 function St(n,x,z){const g=new THREE.Group();g.position.set(x,0,z);g.userData={n};scene.add(g);hits.push(g);return g}
-function plate(t,col,x,z){text(t,col,.8,.24,x,.16,z).rotation.x=-.9}
+function plate(t,col,x,z){text(t,col,.8,.24,x,.72,z-.5).rotation.x=-.9}
 function cubes(parent,n){const g=new THREE.Group();parent.add(g);for(let i=0;i<n;i++)M(B(.19,.19,.19),0xfff4d8,(i%3-1)*.21,0,i<3?-.11:.11,g);return g}
 let g=St('tahu',-.95,1.5);M(B(1,.1,.75),0xcfd6da,0,.05,0,g);cubes(g,6).position.y=.2;plate('Tauhu','#6b3816',-.95,2);
 g=St('tepung',.2,1.5);M(C(.48,.32,.32),0x2e86c1,0,.16,0,g);M(C(.43,.43,.05),0xfff0c2,0,.32,0,g);plate('Tepung','#2f6b4f',.2,2);
@@ -184,7 +183,7 @@ function person(col,x,y,z,tudung){const g=new THREE.Group();g.position.set(x,y,z
 const sellers=[person(0x1f9d55,-1.5,.1,-4.6,true),person(0x7b4bb0,1.4,.1,-4.6,true),...[-6,5.8,-9.9,9.7].map(x=>person(0x2f7dd1,x,.1,-4.9,true))];
 const walkers=[[0x222233,-3,.45,-2.3],[0xffffff,0,-.35,-2.6],[0xd9455f,2.5,.3,-3],[0x2f7dd1,4,-.4,-2.2]].map((w,i)=>{const g=person(w[0],w[1],-.9,w[3],i==2);g.userData.v=w[2];return g});
 let jars=[];
-function makeJars(){jars.forEach(j=>{scene.remove(j);hits.splice(hits.indexOf(j),1)});jars=[];for(let i=0;i<S.n;i++){const j=St('jar',(i-(S.n-1)/2)*.48,2.65);j.userData.i=i;ao(0,0,.6,.6,j);const lb=text(F[i],"#24180f",.45,.17,0,.07,.36);lb.rotation.x=-1.05;j.add(lb);balang(j,i);jars.push(j)}}
+function makeJars(){jars.forEach(j=>{scene.remove(j);hits.splice(hits.indexOf(j),1)});jars=[];for(let i=0;i<S.n;i++){const per=S.n>5?Math.ceil(S.n/2):S.n,r=i/per|0,byk=Math.min(per,S.n-r*per),j=St('jar',(i%per-(byk-1)/2)*.72,S.n>5?2.55+r*.68:2.8);j.scale.setScalar(1.35);j.userData.i=i;ao(0,0,.6,.6,j);const lb=text(F[i],"#24180f",.4,.15,0,.56,.06);lb.rotation.x=-1.15;j.add(lb);balang(j,i);jars.push(j)}}
 const cu=new THREE.Group();scene.add(cu);
 // barisan menunggu: had ikut bintang, orang datang satu-satu semasa masak
 const BARIS=[[-1.15,-1.7],[-2.2,-2.2],[-3.2,-2.6],[-4.2,-3],[-5.2,-3.3],[-6.2,-3.6]],qg=[0,1,2,3,4].map(()=>{const g=new THREE.Group();g.rotation.y=.45;scene.add(g);return g});
@@ -206,9 +205,8 @@ function umum(t){const d=document.createElement('div');d.className='pill';d.text
 function end(){batalTutup();const n=N;N=null;S.day++;$('play').hidden=true;$('menu').hidden=false;menu();const c=card('<b>Gerai tutup</b><br>Dilayan '+n.served+', jualan RM'+n.sales+', sewa RM'+n.l.r+', modal tauhu RM'+n.guna+'<br>Untung bersih RM'+(n.sales-n.l.r-n.guna)+'<br>Pelanggan hilang: '+n.hilang+' · Tauhu hangus: '+n.hangus,true);$('list').prepend(c);$('list').scrollTop=0}
 const TEMPOH=300; // saat sebenar untuk 6 jam niaga
 const tamat=()=>!!N&&N.masa>=TEMPOH;
-function jam(){if(!N)return;const m=Math.floor(Math.min(1,N.masa/TEMPOH)*36)*10,h=6+Math.floor(m/60);
- const t=(h%12||12)+':'+String(m%60).padStart(2,'0')+(h<7?' ptg':' mlm');
- if($('jam').textContent!=t)$('jam').textContent=t;$('isimasa').style.width=Math.min(100,N.masa/TEMPOH*100)+'%';$('quit').disabled=!tamat()}
+function jam(){if(!N)return;
+ $('isimasa').style.width=Math.min(100,N.masa/TEMPOH*100)+'%';$('quit').disabled=!tamat()}
 $('count').onclick=()=>{if(!N)return;if(S.m<5)return hint('Duit tak cukup, perlu RM5');S.m-=5;S.stok+=5;hud();save();hint('+5 tauhu, bayar RM5')};
 let sahTutup=0;const batalTutup=()=>{clearTimeout(sahTutup);sahTutup=0;$('quit').textContent='Tutup'};
 $('quit').onclick=()=>{if(!tamat())return;if(sahTutup)return end();$('quit').textContent='Tekan lagi';sahTutup=setTimeout(batalTutup,3000)};
@@ -254,7 +252,7 @@ function reaksi(jenis){
 function change(give,list=[]){
  const p=S.price+(N.o.s?1:0),paid=N.o.paid,el=$('baki');el.hidden=false;el.innerHTML='<div class="skrin"><span>Harga<b>RM'+p+'</b></span><span>bayar<b>RM'+paid+'</b></span><span>Baki<b>RM'+give+'</b></span></div><div class="dulang">'+list.map(nota).join('')+'</div>';hint('Kira baki');
  const laci=document.createElement('div');laci.className='laci';el.append(laci);
- [10,5,1].forEach(v=>{const b=btn(laci,'',()=>change(give+v,[...list,v]));b.className='wang';b.setAttribute('aria-label','+RM'+v);b.innerHTML=nota(v)+'<em>RM'+v+'</em>'});btn(el,'Reset',()=>change(0)).className='kunci batal';
+ [20,10,5,1].forEach(v=>{const b=btn(laci,'',()=>change(give+v,[...list,v]));b.className='wang';b.setAttribute('aria-label','+RM'+v);b.innerHTML=nota(v)+'<em>RM'+v+'</em>'});btn(el,'Reset',()=>change(0)).className='kunci batal';
  const ok=btn(el,'Serah',()=>{if(give<paid-p){reaksi('kurang');return hint('Baki tak cukup')}const o=N.o,net=paid-give+(o.good&&give==paid-p?2:0)+(o.vip?5:0);S.m+=net;N.sales+=net;N.served++;S.star=Math.min(5,S.star+(o.good?.1:0));save();reaksi(give==paid-p?'betul':'lebih');next();hint((give==paid-p?'Terima kasih! +RM':'Terlebih baki! +RM')+net)});
  ok.className='kunci ok';
 }
@@ -860,7 +858,7 @@ setInterval(()=>{const aktif=N&&!document.getElementById('play').hidden&&intro<=
 <style>
 .duit{display:inline-flex;align-items:center;justify-content:center;gap:2px;width:76px;height:40px;box-sizing:border-box;border-radius:6px;border:2px solid #fff;font:800 22px/1 system-ui,sans-serif;vertical-align:middle;box-shadow:0 0 0 2px currentColor,0 3px 5px #0004;background:radial-gradient(circle,#fff9 0 30%,transparent 32%),repeating-linear-gradient(45deg,#0000 0 4px,#fff5 4px 6px),var(--w);color:var(--t2)}
 .duit small{font-size:11px}
-.d1{--w:#9fd0f5;--t2:#0d4f86}.d5{--w:#a9e0a0;--t2:#1d6b2a}.d10{--w:#f7b0a8;--t2:#9c2218}
+.d1{--w:#9fd0f5;--t2:#0d4f86}.d5{--w:#a9e0a0;--t2:#1d6b2a}.d10{--w:#f7b0a8;--t2:#9c2218}.d20{--w:#f6c27a;--t2:#8a4a10}
 #baki button.wang{background:none;box-shadow:none;padding:4px}
 #baki button.wang:active{translate:0 3px}
 .dulang{display:flex;justify-content:center;align-items:center;min-height:34px;margin:4px 0;padding-left:30px}
