@@ -25,6 +25,7 @@ footer{background:var(--k);color:#fff;padding:10px 16px;display:flex;justify-con
 @media (max-width:520px){.hud{gap:4px;padding:8px 4px}.hud>*{padding:6px 7px!important;font-size:13px!important;white-space:nowrap;min-width:0}}
 .pill{background:#fffaf0;border-radius:14px;padding:6px 12px;box-shadow:0 4px 0 #0003;font-weight:800}
 #bubble{position:relative;align-self:center;text-align:center;max-width:80%}
+#meja{display:flex;gap:8px;justify-content:center;margin-bottom:6px}#meja button{flex:1;max-width:180px;opacity:.65}#meja button.aktif{opacity:1;outline:3px solid #fff}
 #low{position:absolute;bottom:0;left:0;right:0;padding:10px;text-align:center}
 #hint{display:inline-block;background:#24180fdd;color:#fff;border-radius:20px;padding:7px 16px;margin-bottom:6px}
 .bar{height:10px;background:#0002;border-radius:5px;overflow:hidden;position:relative;margin-top:4px}.bar i{display:block;height:100%;background:#d9402b;position:relative}
@@ -74,7 +75,8 @@ footer{background:var(--k);color:#fff;padding:10px 16px;display:flex;justify-con
 #menu #go{background:#d9342b;color:#fff;box-shadow:0 5px 0 #7e150f;font-size:1.15rem;padding:12px 22px}
 </style>
 <div class="scr" id="menu">
-<header><h1>Tauhu Goreng Crispy</h1><div id="sub"></div><button id="tetap" aria-expanded="false">⚙ Settings</button>
+<header><h1>Tauhu Goreng Crispy</h1><div id="sub"></div><button id="tetap" aria-expanded="false">⚙ Settings</button> <button id="berita" aria-expanded="false">📢 Updates</button>
+<div id="kemas" hidden style="max-height:40vh;overflow:auto;margin-top:8px;padding:10px 14px;background:#fff4d6;color:#3d2110;border-radius:10px;font-size:14px;text-align:left"></div>
 <div id="grafik" hidden><p style="margin:8px 0 4px">Grafik</p><button data-g="low">Low</button> <button data-g="medium">Medium</button> <button data-g="high">High</button><p style="margin:8px 0 4px">Bahasa / Language</p><button data-l="ms">Bahasa Melayu</button> <button data-l="en">English</button></div></header>
 <div id="list"></div>
 <footer><div>Duit di tangan<h2 style="margin:0" id="money"></h2></div><button id="go">Buka gerai</button></footer>
@@ -83,7 +85,7 @@ footer{background:var(--k);color:#fff;padding:10px 16px;display:flex;justify-con
 <div id="view"></div>
 <div class="hud"><div class="pill" id="cash"></div><div class="pill" id="count"></div><div class="pill" id="star"></div><button id="foto">Foto ✔</button><button id="quit">Tutup</button><div id="masa">6 ptg<div role="progressbar" aria-label="Masa berniaga"><i id="isimasa"></i></div>12 mlm</div></div>
 <div class="pill" id="bubble"><div id="say"></div><div class="bar"><i id="pat"></i></div></div>
-<div id="low"><button id="next" style="font-size:1.25rem;width:90%;margin-bottom:8px"></button><br><div id="hint"></div><div class="pill" id="meter"><div class="bar"><span></span><i id="heat"></i></div></div><div class="pill" id="baki"></div></div>
+<div id="low"><div id="meja"><button id="kiri">◀ Meja masak</button><button id="kanan">Meja bungkus ▶</button></div><button id="next" style="font-size:1.25rem;width:90%;margin-bottom:8px"></button><br><div id="hint"></div><div class="pill" id="meter"><div class="bar"><span></span><i id="heat"></i></div></div><div class="pill" id="baki"></div></div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
@@ -142,7 +144,7 @@ const B=(a,b,c)=>new THREE.BoxGeometry(a,b,c),C=(a,b,h)=>new THREE.CylinderGeome
 function text(t,bg,w,h,x,y,z){const c=document.createElement('canvas');c.width=512;c.height=Math.round(512*h/w);const g=c.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,512,c.height);g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.font="800 "+Math.min(90,c.height*.6)+"px system-ui";g.fillText(t,256,c.height/2,490);
  const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)}));m.position.set(x,y,z);scene.add(m);return m}
 M(B(30,.2,30),0x6d625c,0,-2,0);
-for(let i=0;i<10;i++)M(B(.46,.3,5),i%2?0xfffaf0:0xf59a2e,(i-4.5)*.46,-.16,1.9);
+for(const e of [-2.3,2.3])for(let i=0;i<9;i++)M(B(.4667,.3,2.6),i%2?0xfffaf0:0xf59a2e,e+(i-4)*.4667,-.16,1.2);
 // gerai pasar malam: meja lipat, alas belang, khemah kanvas
 function belang(a,b){const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');for(let i=0;i<8;i++){x.fillStyle=i%2?a:b;x.fillRect(i*32,0,32,64)}return new THREE.CanvasTexture(c)}
 function batang(a,b,r){const d=b.clone().sub(a),m=M(new THREE.CylinderGeometry(r,r,d.length(),8),0x8a9096,0,0,0);m.position.copy(a).add(b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return m}
@@ -163,19 +165,19 @@ const hits=[];
 function St(n,x,z){const g=new THREE.Group();g.position.set(x,0,z);g.userData={n};scene.add(g);hits.push(g);return g}
 function plate(t,col,x,z){text(t,col,.8,.24,x,.72,z-.5).rotation.x=-.9}
 function cubes(parent,n){const g=new THREE.Group();parent.add(g);for(let i=0;i<n;i++)M(B(.19,.19,.19),0xfff4d8,(i%3-1)*.21,0,i<3?-.11:.11,g);return g}
-let g=St('tahu',-.95,1.5);M(B(1,.1,.75),0xcfd6da,0,.05,0,g);cubes(g,6).position.y=.2;plate('Tauhu','#6b3816',-.95,2);
-g=St('tepung',.2,1.5);M(C(.48,.32,.32),0x2e86c1,0,.16,0,g);M(C(.43,.43,.05),0xfff0c2,0,.32,0,g);plate('Tepung','#2f6b4f',.2,2);
-M(B(2.55,.3,.95),0x8c9bb5,0,.15,.45);
-const slots=[-.82,0,.82].map((x,i)=>{const g=St('slot',x,.45);g.userData.i=i;M(B(.76,.06,.8),0xf2b51d,0,.32,0,g);M(B(.04,.12,.9),0xe8edf5,.41,.36,0,g);M(O(.07),0xc4342a,0,.12,.5,g);
+let g=St('tahu',-3.25,1.6);M(B(1,.1,.75),0xcfd6da,0,.05,0,g);cubes(g,6).position.y=.2;plate('Tauhu','#6b3816',-3.25,2.1);
+g=St('tepung',-2.1,1.6);M(C(.48,.32,.32),0x2e86c1,0,.16,0,g);M(C(.43,.43,.05),0xfff0c2,0,.32,0,g);plate('Tepung','#2f6b4f',-2.1,2.1);
+M(B(2.55,.3,.95),0x8c9bb5,-2.3,.15,.45);
+const slots=[-3.12,-2.3,-1.48].map((x,i)=>{const g=St('slot',x,.45);g.userData.i=i;M(B(.76,.06,.8),0xf2b51d,0,.32,0,g);M(B(.04,.12,.9),0xe8edf5,.41,.36,0,g);M(O(.07),0xc4342a,0,.12,.5,g);
  const food=cubes(scene,4);food.position.set(x,.43,.45);food.visible=false;
  const cv=document.createElement('canvas');cv.width=cv.height=64;const tx=new THREE.CanvasTexture(cv),ring=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,depthTest:false}));ring.position.set(x,1.15,.3);ring.scale.set(.5,.5,1);ring.visible=false;scene.add(ring);
  return{h:null,food,ring,tx,cv}});
 // dulang tauhu siap goreng (muat 6)
-const TX=1.25,TZ=1.5,dul=St('dulang',TX,TZ);M(C(.44,.42,.05),0xb8c0c6,0,.33,0,dul);M(new THREE.TorusGeometry(.44,.03,10,40),0xe8edf5,0,.37,0,dul).rotation.x=Math.PI/2;plate('Dulang','#0f6b62',TX,TZ+.55);
+const TX=-.9,TZ=1.6,dul=St('dulang',TX,TZ);M(C(.44,.42,.05),0xb8c0c6,0,.33,0,dul);M(new THREE.TorusGeometry(.44,.03,10,40),0xe8edf5,0,.37,0,dul).rotation.x=Math.PI/2;plate('Dulang','#0f6b62',TX,TZ+.55);
 const susun=()=>N.dulang.forEach((d,i)=>d.f.position.set(Math.cos(i*Math.PI*2/9)*.3,.43,Math.sin(i*Math.PI*2/9)*.3));
-const bek=St('bekas',-1.3,4.15);M(B(.9,.4,.65),0xf7f7f7,0,.2,0,bek);M(B(.96,.07,.3),0xd9402b,0,.4,-.45,bek);
-g=St('sambal',1.5,3.85);M(C(.2,.24,.6),0x6e140b,0,.3,0,g);M(C(.06,.12,.2),0x1f9d55,0,.7,0,g);text('Sambal Kicap','#8b1a0e',0.85,.22,1.35,.16,4.33).rotation.x=-.9;
-g=St('plastik',.8,4.15);M(C(.32,.2,.5),0xeaf6ff,0,.25,0,g);[-.16,.16].forEach(x=>M(new THREE.TorusGeometry(.09,.025,8,16),0xeaf6ff,x,.56,0,g));
+const bek=St('bekas',.9,1.95);M(B(.9,.4,.65),0xf7f7f7,0,.2,0,bek);M(B(.96,.07,.3),0xd9402b,0,.4,-.45,bek);
+g=St('sambal',3.85,1.95);M(C(.2,.24,.6),0x6e140b,0,.3,0,g);M(C(.06,.12,.2),0x1f9d55,0,.7,0,g);text('Sambal Kicap','#8b1a0e',0.85,.22,3.75,.16,2.4).rotation.x=-.9;
+g=St('plastik',2.95,1.95);M(C(.32,.2,.5),0xeaf6ff,0,.25,0,g);[-.16,.16].forEach(x=>M(new THREE.TorusGeometry(.09,.025,8,16),0xeaf6ff,x,.56,0,g));
 // peniaga dan orang ramai
 function person(col,x,y,z,tudung){const g=new THREE.Group();g.position.set(x,y,z);g.scale.setScalar(.8);scene.add(g);
  M(C(.3,.42,1),col,0,.35,0,g);[-.18,.18].forEach(e=>{M(C(.12,.11,.9),0x2c3550,e,-.55,0,g);M(B(.24,.13,.36),0x1c100a,e,-1.02,.07,g);M(C(.09,.08,.85),col,e*2.4,.35,0,g).rotation.z=e*1.2;M(O(.1),0xd9a06f,e*3.2,-.1,0,g);M(O(.1),0xffffff,e,1.33,.4,g);M(O(.05),0x1c100a,e,1.33,.49,g)});
@@ -183,7 +185,7 @@ function person(col,x,y,z,tudung){const g=new THREE.Group();g.position.set(x,y,z
 const sellers=[person(0x1f9d55,-1.5,.1,-4.6,true),person(0x7b4bb0,1.4,.1,-4.6,true),...[-6,5.8,-9.9,9.7].map(x=>person(0x2f7dd1,x,.1,-4.9,true))];
 const walkers=[[0x222233,-3,.45,-2.3],[0xffffff,0,-.35,-2.6],[0xd9455f,2.5,.3,-3],[0x2f7dd1,4,-.4,-2.2]].map((w,i)=>{const g=person(w[0],w[1],-.9,w[3],i==2);g.userData.v=w[2];return g});
 let jars=[];
-function makeJars(){jars.forEach(j=>{scene.remove(j);hits.splice(hits.indexOf(j),1)});jars=[];for(let i=0;i<S.n;i++){const per=S.n>4?Math.ceil(S.n/2):S.n,r=i/per|0,byk=Math.min(per,S.n-r*per),j=St('jar',(i%per-(byk-1)/2)*.82,S.n>4?2.45+r*.75:2.8);j.scale.setScalar(1.6);j.userData.i=i;ao(0,0,.6,.6,j);const lb=text(F[i],"#24180f",.4,.15,0,.56,.06);lb.rotation.x=-1.15;j.add(lb);balang(j,i);jars.push(j)}}
+function makeJars(){jars.forEach(j=>{scene.remove(j);hits.splice(hits.indexOf(j),1)});jars=[];for(let i=0;i<S.n;i++){const per=S.n>4?Math.ceil(S.n/2):S.n,r=i/per|0,byk=Math.min(per,S.n-r*per),j=St('jar',2.3+(i%per-(byk-1)/2)*.82,S.n>4?.4+r*.75:.9);j.scale.setScalar(1.6);j.userData.i=i;ao(0,0,.6,.6,j);const lb=text(F[i],"#24180f",.4,.15,0,.56,.06);lb.rotation.x=-1.15;j.add(lb);balang(j,i);jars.push(j)}}
 const cu=new THREE.Group();scene.add(cu);
 // barisan menunggu: had ikut bintang, orang datang satu-satu semasa masak
 const BARIS=[[-1.15,-1.7],[-2.2,-2.2],[-3.2,-2.6],[-4.2,-3],[-5.2,-3.3],[-6.2,-3.6]],qg=[0,1,2,3,4].map(()=>{const g=new THREE.Group();g.rotation.y=.45;scene.add(g);return g});
@@ -223,14 +225,14 @@ function lose(t){N.hilang++;S.star=Math.max(1,S.star-.2);next();if(N)hint(t)}
 function tap(u){
  if(!N||step==8)return;if(intro>0){intro=0;return}const n=u.n;
  if(n=='tahu'){if(raw||!S.stok)return;salut=0;N.isi=Math.min(3,S.stok);S.stok-=N.isi;N.guna+=N.isi;raw=1;mentah.visible=true;mentah.position.set(-.95,.55,1.5);paint(mentah,0xfff4d8);hint('Salut bancuhan tepung');hud()}
- else if(n=='tepung'&&raw==1){raw=2;mentah.position.set(.2,.55,1.5);paint(mentah,0xffe9ad);hint('Pilih petak minyak kosong')}
+ else if(n=='tepung'&&raw==1){raw=2;mentah.position.set(-2.1,.55,1.6);paint(mentah,0xffe9ad);hint('Pilih petak minyak kosong')}
  else if(n=='slot'){const q=slots[u.i];
   if(q.h===null){if(raw==2){raw=0;mentah.visible=false;q.bil=N.isi;drop(u.i,0);hint('Tunggu garing. Boleh masak lagi!')}return}
   if(q.h<60)return hint('Masih mentah lagi...');if(q.h>90){buang(q);drop(u.i,null);N.hangus+=q.bil;return hint('Tauhu hangus dibuang')}if(N.dulang.length+q.bil>9)return hint('Dulang penuh');
   for(let i=0;i<q.bil;i++){const f=q.food.clone();f.traverse(m=>{if(m.material)m.material=m.material.clone()});f.scale.setScalar(.34);f.visible=true;f.userData.tauhu=true;dul.add(f);N.dulang.push({f,hangus:false})}
   susun();drop(u.i,null);hint('Tauhu masuk dulang')}
  else if(n=='dulang'){if(step)return;if(!N.dulang.length)return hint('Dulang kosong');
-  const d=N.dulang.splice(Math.max(0,N.dulang.findIndex(d=>!d.hangus)),1)[0];N.o.good=!d.hangus;N.o.hangus=d.hangus;tahu.visible=true;d.f.getWorldPosition(tahu.position);paint(tahu,d.f.children[0].material.color);dul.remove(d.f);susun();goal.set(-1.3,.98,4.15);step=1;hint('Masukkan tahu dalam balang')}
+  const d=N.dulang.splice(Math.max(0,N.dulang.findIndex(d=>!d.hangus)),1)[0];N.o.good=!d.hangus;N.o.hangus=d.hangus;tahu.visible=true;d.f.getWorldPosition(tahu.position);paint(tahu,d.f.children[0].material.color);dul.remove(d.f);susun();goal.set(.9,.98,1.95);step=1;hint('Masukkan tahu dalam balang')}
  else if(step==1&&n=='bekas'){tm=tb=0;step=2;hint('Pilih balang perisa')}
  else if(step==2&&n=='jar'&&N.o.got===undefined){if(u.i!=N.o.f){N.o.t-=5;return hint('Salah perisa! Tengok order semula')}N.o.got=u.i;asalWarna.copy(tahu.children[0].material.color);tm=1;hint('Goncang 5 kali')}
  else if(step==2&&n=='bekas'){if(N.o.got===undefined||tm<2.2)return;wob=1;shakes++;paint(tahu,asalWarna.clone().lerp(new THREE.Color(FC[N.o.got]),shakes/5));hint('Goncang '+shakes+'/5');if(shakes==5){step=3;hint('Masukkan tahu dalam bekas')}}
@@ -258,15 +260,15 @@ function change(give,list=[]){
 }
 const ray=new THREE.Raycaster();
 // animasi tahu: diheret ke tepung, bergolek, lompat masuk minyak
-{const p=new THREE.Vector3(-.95,.55,1.5),V3=(x,y,z)=>new THREE.Vector3(x,y,z),sasar=new THREE.Vector3(),serpih=[];
+{const p=new THREE.Vector3(-3.25,.55,1.6),V3=(x,y,z)=>new THREE.Vector3(x,y,z),sasar=new THREE.Vector3(),serpih=[];
 let lepas=0,terbang=null,lalu=performance.now(),salutLalu=0,gegar=0,singgah=false,jejak=0;
 const geo=new THREE.SphereGeometry(.022,6,4),mT=new THREE.MeshBasicMaterial({color:0xfff3cf}),mM=new THREE.MeshBasicMaterial({color:0xffc233});
 const percik=(pos,mat,n,kuat)=>{for(let i=0;i<n;i++){const m=new THREE.Mesh(geo,mat);m.position.copy(pos);scene.add(m);serpih.push({m,v:V3((Math.random()-.5)*kuat,Math.random()*kuat,(Math.random()-.5)*kuat),umur:.5})}};
 requestAnimationFrame(function gerakTahu(now){requestAnimationFrame(gerakTahu);const dt=Math.min(.05,Math.max(0,(now-lalu)/1000));lalu=now;
  for(let i=serpih.length;i--;){const s=serpih[i];s.umur-=dt;s.v.y-=4*dt;s.m.position.addScaledVector(s.v,dt);if(s.umur<=0){scene.remove(s.m);serpih.splice(i,1)}}
- if(raw==1&&lepas!=1){p.set(-.95,.5,1.5);singgah=false}
+ if(raw==1&&lepas!=1){p.set(-3.25,.5,1.6);singgah=false}
  if(raw==2&&lepas==1)singgah=true;
- if(raw==0&&lepas==2){const i=slots.findIndex(q=>q.h!==null&&q.h<5);if(i>=0){slots[i].food.visible=false;terbang={i,t:0,dari:p.clone(),ke:V3([-.82,0,.82][i],.43,.45)}}}
+ if(raw==0&&lepas==2){const i=slots.findIndex(q=>q.h!==null&&q.h<5);if(i>=0){slots[i].food.visible=false;terbang={i,t:0,dari:p.clone(),ke:V3(slots[i].food.position.x,.43,.45)}}}
  lepas=raw;
  if(terbang){const q=slots[terbang.i];if(!N||q.h===null){terbang=null;mentah.visible=false;return}
   terbang.t=Math.min(1,terbang.t+dt/.6);const k=terbang.t;q.food.visible=false;mentah.visible=true;
@@ -274,8 +276,8 @@ requestAnimationFrame(function gerakTahu(now){requestAnimationFrame(gerakTahu);c
   if(k==1){percik(terbang.ke,mM,26,1.6);q.food.visible=true;mentah.visible=false;terbang=null}return}
  if(!raw){mentah.rotation.set(0,0,0);return}
  const gosok=raw==1?Math.min(1,salut/300):1;if(salut!=salutLalu&&raw==1)gegar=.25;salutLalu=salut;gegar=Math.max(0,gegar-dt);
- if(raw==1){if(salut)sasar.set(.2+Math.cos(salut/22)*.12,.46,1.5+Math.sin(salut/22)*.12);else sasar.set(-.95,.95,1.5)}
- else{if(singgah){sasar.set(.2,.46,1.5);if(p.distanceTo(sasar)<.08){singgah=false;percik(p,mT,18,1.1)}}else sasar.set(.2,.74,1.5)}
+ if(raw==1){if(salut)sasar.set(-2.1+Math.cos(salut/22)*.12,.46,1.6+Math.sin(salut/22)*.12);else sasar.set(-3.25,.95,1.6)}
+ else{if(singgah){sasar.set(-2.1,.46,1.6);if(p.distanceTo(sasar)<.08){singgah=false;percik(p,mT,18,1.1)}}else sasar.set(-2.1,.74,1.6)}
  const xLama=p.x;p.lerp(sasar,1-Math.exp(-dt*7));const laju=(p.x-xLama)/Math.max(dt,.001);
  mentah.position.copy(p);
  if(gegar>0){mentah.position.x+=Math.sin(now/45)*.09;mentah.position.z+=Math.cos(now/60)*.06;mentah.rotation.x+=dt*7;mentah.rotation.y+=dt*5;if(Math.random()<.4)percik(mentah.position,mT,2,.9)}
@@ -298,15 +300,17 @@ tap=function(u){if(N&&intro<=0){if(raw==1&&u.n=='tepung'){if(!salut){salut=1;hin
  $('next').onclick=()=>{if(intro>0)intro=0}}
 // kamera: 1 = hadap pelanggan, 0 = pandangan masak
 let intro=0,pandang=1;
-const camMasak=[new THREE.Vector3(0,5.6,7.2),new THREE.Vector3(0,.4,.7)],camOrder=[new THREE.Vector3(0,2,3.1),new THREE.Vector3(0,.95,-.9)],sasar=new THREE.Vector3();
-let rendah=0;
+const camMasak=[new THREE.Vector3(-2.3,5.8,6.4),new THREE.Vector3(-2.3,.3,1.1)],camOrder=[new THREE.Vector3(0,2,3.1),new THREE.Vector3(0,.95,-.9)],sasar=new THREE.Vector3();
+let rendah=0,sisi=-1,sisiAuto=0,camX=-2.3;
+function pergi(s){sisi=s;$('kiri').classList.toggle('aktif',s<0);$('kanan').classList.toggle('aktif',s>0)}
+$('kiri').onclick=()=>pergi(-1);$('kanan').onclick=()=>pergi(1);pergi(-1);
 function letakCam(){
  // angkat & kecilkan pandangan masak supaya bahan tak kena tutup panel bawah
  const v=$('view'),w=v.clientWidth||innerWidth,h=v.clientHeight||innerHeight,low=$('low').offsetHeight;
  cam.clearViewOffset();cam.position.copy(camMasak[0]);cam.lookAt(camMasak[1]);if(!low)return pose();
  rendah=Math.max(low,rendah+(low-rendah)*.08);
  cam.updateMatrixWorld();const py=(y,z)=>(1-tepi.set(0,y,z).project(cam).y)*h/2;
- const atasY=py(.6,0),bawahY=py(0,4.45),had=h-rendah-6,k=1-pandang;
+ const atasY=py(.6,0),bawahY=py(0,2.55),had=h-rendah-6,k=1-pandang;
  const z=Math.min(1,Math.max(.6,(had-130)/(bawahY-atasY))),naik=Math.max(0,bawahY-had/z);
  pose();const sk=1-(1-z)*k;if(k>.001)cam.setViewOffset(w,h,(w-w/sk)/2,naik*k,w/sk,h/sk)}
 function pose(){cam.position.lerpVectors(camMasak[0],camOrder[0],pandang);cam.lookAt(sasar.lerpVectors(camMasak[1],camOrder[1],pandang))}
@@ -317,17 +321,17 @@ if(window.ResizeObserver)new ResizeObserver(size).observe($('view'));
 let last=0;
 const arrow=new THREE.Sprite(new THREE.SpriteMaterial({depthTest:false,transparent:true,toneMapped:false}));arrow.scale.set(.55,.55,1);arrow.renderOrder=999;scene.add(arrow);
 new THREE.TextureLoader().load('data:image/png;base64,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',t=>{if(ren.outputEncoding===THREE.sRGBEncoding)t.encoding=THREE.sRGBEncoding;arrow.material.map=t;arrow.material.needsUpdate=true});
-function want(){if(!N||step==8)return null;const w=(label,x,z,n,i)=>({label,x,z,u:{n,i}}),x=i=>[-.82,0,.82][i];
- if(step==1)return w('Masuk balang',-1.3,4.15,'bekas');
- if(step==2&&N.o.got===undefined){const f=N.o.f;return w('Letak perisa '+F[f],-1.98+(f%2)*.4,1.6+Math.floor(f/2)*.52,'jar',f)}
- if(step==2)return w('Goncang ('+shakes+'/5)',-1.3,4.15,'bekas');
- if(step==3)return !N.o.bekas?w('Masuk bekas',.08,4.15,'mangkuk'):!N.o.plastik?w('Masuk plastik',.8,4.15,'plastik'):w('Letak sambal kicap',1.8,3.2,'sambal');
+function want(){if(!N||step==8)return null;const w=(label,x,z,n,i)=>({label,x,z,u:{n,i}}),x=i=>slots[i].food.position.x;
+ if(step==1)return w('Masuk balang',.9,1.95,'bekas');
+ if(step==2&&N.o.got===undefined){const f=N.o.f;return w('Letak perisa '+F[f],jars[f].position.x,jars[f].position.z,'jar',f)}
+ if(step==2)return w('Goncang ('+shakes+'/5)',.9,1.95,'bekas');
+ if(step==3)return !N.o.bekas?w('Masuk bekas',2.03,1.95,'mangkuk'):!N.o.plastik?w('Masuk plastik',2.95,1.95,'plastik'):w('Letak sambal kicap',3.85,1.95,'sambal');
  const r=slots.findIndex(q=>q.h>=60),e=slots.findIndex(q=>q.h===null),busy=slots.some(q=>q.h!==null);
  if(r>=0&&(N.dulang.length+slots[r].bil<=9||slots[r].h>90))return w(slots[r].h>90?'Buang tauhu hangus':'Angkat tauhu',x(r),.45,'slot',r);
- if(raw==1)return w('Salut tepung',.2,1.5,'tepung');
+ if(raw==1)return w('Salut tepung',-2.1,1.6,'tepung');
  if(raw==2&&e>=0)return w('Masuk minyak',x(e),.45,'slot',e);
  if(N.dulang.length)return w('Ambil dari dulang',TX,TZ,'dulang');
- if(e>=0&&S.stok)return w('Ambil tauhu',-.95,1.5,'tahu');
+ if(e>=0&&S.stok)return w('Ambil tauhu',-3.25,1.6,'tahu');
  return null}
 const chars=[],crowd=[],V=()=>new THREE.Vector3(),Q=()=>new THREE.Quaternion();
 function turn(b,q){const p=b.parent.getWorldQuaternion(Q());b.quaternion.premultiply(p.clone().invert().multiply(q).multiply(p));b.updateMatrixWorld(true)}
@@ -530,23 +534,23 @@ function grade(){ren.getDrawingBufferSize(gred.saiz);const w=gred.saiz.x,h=gred.
 const aoc=document.createElement('canvas');aoc.width=aoc.height=64;{const x=aoc.getContext('2d'),r=x.createRadialGradient(32,32,4,32,32,32);r.addColorStop(0,'rgba(0,0,0,.62)');r.addColorStop(.6,'rgba(0,0,0,.32)');r.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=r;x.fillRect(0,0,64,64)}
 const aotex=new THREE.CanvasTexture(aoc);
 function ao(x,z,w,d,parent,y){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshBasicMaterial({map:aotex,transparent:true,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set(x,y===undefined?.015:y,z);(parent||scene).add(m);return m}
-[[-.95,1.5,1.5,1.2],[.2,1.5,1.4,1.3],[0,.45,3.2,1.6],[-1.3,4.15,1.5,1.2],[1.55,3.85,.8,.8],[.8,4.15,1,1]].forEach(a=>ao(...a));
+[[-3.25,1.6,1.5,1.2],[-2.1,1.6,1.4,1.3],[-2.3,.45,3.2,1.6],[.9,1.95,1,1],[3.85,1.95,.9,.8],[2.95,1.95,1,1]].forEach(a=>ao(...a));
 [...sellers,...buyers,...crowd].forEach(g=>ao(g.position.x,g.position.z,1.6,1.2,null,-1.89));
 for(const x of [-2.1,1.9,-6,5.8,-9.9,9.7])ao(x,-4,3.6,2,null,-1.885);for(const [x,z] of [[-3.4,-7.5],[0,-8],[3.4,-7.5],[-6.8,-7.5],[6.8,-7.5],[-10.2,-8],[10.2,-8]])ao(x,z,3.2,2,null,-1.885);
 const kaki=walkers.map(w=>ao(w.position.x,w.position.z,1.4,1.1,null,-1.88));
 // kaki meja lipat (atas meja: x -2.3..2.3, z -.6..4.4; jalan y -1.9)
 {const P=(x,y,z)=>new THREE.Vector3(x,y,z);
- M(B(4.64,.1,.08),0x8a9096,0,-.35,4.34);[-2.3,2.3].forEach(x=>M(B(.08,.1,4.9),0x8a9096,x,-.35,1.9));
- for(const e of [-1,1]){for(const z of [-.4,4.25]){batang(P(e*2.18,-.33,z),P(e*2.38,-1.86,z+(z>0?.12:-.12)),.07);M(C(.11,.11,.08),0x24262b,e*2.38,-1.86,z+(z>0?.12:-.12));ao(e*2.38,z,.8,.8,null,-1.88)}
-  batang(P(e*2.28,-1.15,-.47),P(e*2.28,-1.15,4.33),.035)}
- batang(P(-2.3,-1.25,4.33),P(2.3,-1.25,4.33),.035)}
+ for(const c of [-2.3,2.3]){M(B(4.24,.1,.08),0x8a9096,c,-.35,2.45);
+  for(const e of [-1,1]){M(B(.08,.1,2.6),0x8a9096,c+e*2.1,-.35,1.2);for(const z of [0,2.4]){batang(P(c+e*1.95,-.33,z),P(c+e*2.05,-1.86,z),.07);M(C(.11,.11,.08),0x24262b,c+e*2.05,-1.86,z);ao(c+e*2.05,z,.8,.8,null,-1.88)}
+   batang(P(c+e*1.97,-1.15,0),P(c+e*1.97,-1.15,2.4),.035)}
+  batang(P(c-2,-1.25,2.4),P(c+2,-1.25,2.4),.035)}}
 const puff=[...Array(12)].map((_,i)=>{const m=new THREE.Sprite(new THREE.SpriteMaterial({color:0xffffff,transparent:true,depthWrite:false}));scene.add(m);return m});
 {const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),d=x.createImageData(64,64);
  for(let j=0;j<64;j++)for(let i=0;i<64;i++){const o=(j*64+i)*4,r=Math.hypot(i-32,j-32)/32;d.data[o]=d.data[o+1]=d.data[o+2]=255;d.data[o+3]=Math.max(0,1-r)*fbm(i/12,j/12,16)*255}
  x.putImageData(d,0,0);const t=new THREE.CanvasTexture(c);puff.forEach(m=>m.material.map=t)}
 function noiseTick(t){kaki.forEach((m,i)=>m.position.x=walkers[i].position.x);const s_=t/1000;minyak.offset.set(s_*.03,vnoise(s_*1.5,3,64)*.15);
  glow.intensity=.65+vnoise(s_*4,7,256)*.35;
- puff.forEach((m,i)=>{const a=(s_*.22+i/12)%1,q=i<8&&slots[i%3].h!==null,bx=i<8?[-.82,0,.82][i%3]:-3.4,bz=i<8?.45:-7;
+ puff.forEach((m,i)=>{const a=(s_*.22+i/12)%1,q=i<8&&slots[i%3].h!==null,bx=i<8?slots[i%3].food.position.x:-3.4,bz=i<8?.45:-7;
   m.visible=i>=8||q;m.position.set(bx+(vnoise(s_+i,1,64)-.5)*a,.6+a*(i<8?1.3:3),bz);m.scale.setScalar((i<8?.4:1)+a);m.material.opacity=.45*(1-a)})}
 // lapisan minyak berkilat pada tauhu dan tekstur lebih tajam pada sudut condong
 [tahu,...slots.map(q=>q.food)].forEach(g=>g.children.forEach(m=>{const a=m.material,b=new THREE.MeshPhysicalMaterial();
@@ -595,27 +599,23 @@ const penutup=new THREE.Group(),serbuk=new THREE.MeshStandardMaterial({roughness
  bek.add(penutup);
  for(let i=0;i<30;i++){const m=letak(scene,O(.018),serbuk);m.visible=false;taburan.push(m)}}
 const had=x=>Math.max(0,Math.min(1,x));
-const TONG=new THREE.Vector3(2.05,0,1.15);
-{const g=new THREE.Group();g.position.copy(TONG);scene.add(g);
- const h=new THREE.MeshStandardMaterial({color:0x2f8f4e,roughness:.6,side:THREE.DoubleSide});
- letak(g,new THREE.CylinderGeometry(.34,.27,.62,24,1,true),h,0,.31);letak(g,C(.27,.27,.03),h,0,.02);gelang(g,.345,.03,h,.62);
- const t=text('Sampah','#1f5f34',.7,.22,0,.34,.4);g.add(t)}
+const TONG=new THREE.Vector3(0,-1.9,.7);
 function buang(q){const f=q.food.clone(),a=new THREE.Vector3();q.food.getWorldPosition(a);f.position.copy(a);f.scale.setScalar(.5);f.visible=true;scene.add(f);const t0=performance.now();
- (function terbang(){const k=Math.min(1,(performance.now()-t0)/650);f.position.lerpVectors(a,TONG,k);f.position.y=a.y*(1-k)+.2*k+Math.sin(k*Math.PI)*1.3;f.rotation.x=k*6;
+ (function terbang(){const k=Math.min(1,(performance.now()-t0)/650);f.position.lerpVectors(a,TONG,k);f.position.y=a.y*(1-k)+TONG.y*k+Math.sin(k*Math.PI)*1.3;f.rotation.x=k*6;
   if(k<1)requestAnimationFrame(terbang);else scene.remove(f)})()}
 function animBalang(dt){if(step==2){tm+=dt;if(N.o.got===undefined)tm=Math.min(1,tm)}if(step==3)tb+=dt;
  const buka=step==2?had(tm/.4)-had((tm-1.8)/.4):step==3?had(tb/.4):step==8?1:0;
  penutup.position.set(-.55*buka,.68-.6*buka*buka+Math.sin(buka*3.14)*.25,0);
- bek.position.set(-1.3+Math.sin(performance.now()/35)*wob*.07,Math.abs(Math.sin(performance.now()/55))*wob*.18,4.15);
+ bek.position.set(.9+Math.sin(performance.now()/35)*wob*.07,Math.abs(Math.sin(performance.now()/55))*wob*.18,1.95);
  bek.rotation.z=Math.sin(performance.now()/45)*wob*.22;bek.updateMatrix();
  const dalam=step==2?had((tm-.4)/.6):step==3?1:0,sk=1-.3*dalam;
  tahu.scale.setScalar(tahu.scale.x+((step==8?1:sk)-tahu.scale.x)*Math.min(1,dt*10));tahu.rotation.z=0;
- if(step==2||step==3&&!N.o.bekas){if(dalam<1)tahu.position.set(-1.3,.98-.78*dalam*dalam,4.15);else{tahu.position.set(0,.2,0).applyMatrix4(bek.matrix);tahu.rotation.z=bek.rotation.z}}
+ if(step==2||step==3&&!N.o.bekas){if(dalam<1)tahu.position.set(.9,.98-.78*dalam*dalam,1.95);else{tahu.position.set(0,.2,0).applyMatrix4(bek.matrix);tahu.rotation.z=bek.rotation.z}}
  if(N&&N.o.got!==undefined)serbuk.color.set(FC[N.o.got]);
  lapik.visible=step==3||step==2&&tm>1.45;
- taburan.forEach((m,i)=>{const a=(tm-1.05-i*.018)/.35;m.visible=step==2&&a>0&&a<1;m.position.set(-1.3+Math.cos(i*2.4)*.13,1.15-a*.95,4.15+Math.sin(i*2.4)*.13)})}
+ taburan.forEach((m,i)=>{const a=(tm-1.05-i*.018)/.35;m.visible=step==2&&a>0&&a<1;m.position.set(.9+Math.cos(i*2.4)*.13,1.15-a*.95,1.95+Math.sin(i*2.4)*.13)})}
 // bekas kertas coklat bertudung jernih
-const mangkuk=new THREE.Group(),tudungM=new THREE.Group(),RUMAH=V().set(.08,.03,4.15);let tMasuk=0,tBeg=0;
+const mangkuk=new THREE.Group(),tudungM=new THREE.Group(),RUMAH=V().set(2.03,.03,1.95);let tMasuk=0,tBeg=0;
 {const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.fillStyle='#b98a55';x.fillRect(0,0,128,128);
  for(let i=0;i<1400;i++){x.fillStyle=i%2?'#a8763f55':'#d6ad7855';x.fillRect(Math.random()*128,Math.random()*128,2,1)}
  const t=new THREE.CanvasTexture(c);t.encoding=ren.outputEncoding;t.anisotropy=ren.capabilities.getMaxAnisotropy();
@@ -631,11 +631,11 @@ function animMangkuk(dt){const o=N&&N.o;
  if(!o||!o.bekas){tMasuk=tBeg=0;mangkuk.position.copy(RUMAH);tudungM.position.set(-.08,.02,-.42);return}
  tMasuk=Math.min(1,tMasuk+dt/.9);const k=Math.min(1,tMasuk/.65),tutup=Math.max(0,(tMasuk-.65)/.35);
  tudungM.position.set(-.08*(1-tutup),.02+.25*tutup+Math.sin(tutup*3.14)*.18,-.42*(1-tutup));
- tahu.position.set(-1.3+(RUMAH.x+1.3)*k,.2-.08*k+Math.sin(k*3.14)*.85,4.15);tahu.scale.setScalar(.7-.12*k);tahu.visible=tMasuk<.8;
- if(o.plastik){tBeg=Math.min(1,tBeg+dt/.7);mangkuk.position.lerpVectors(RUMAH,V().set(.8,.05,4.15),tBeg);mangkuk.position.y+=Math.sin(tBeg*3.14)*.9}}
+ tahu.position.set(.9+(RUMAH.x-.9)*k,.2-.08*k+Math.sin(k*3.14)*.85,1.95);tahu.scale.setScalar(.7-.12*k);tahu.visible=tMasuk<.8;
+ if(o.plastik){tBeg=Math.min(1,tBeg+dt/.7);mangkuk.position.lerpVectors(RUMAH,V().set(2.95,.05,1.95),tBeg);mangkuk.position.y+=Math.sin(tBeg*3.14)*.9}}
 $('foto').onclick=()=>{const u=gred.bahan.uniforms.foto;u.value=1-u.value;$('foto').textContent=u.value?'Foto ✔':'Foto ✖'};
 // kitbash: prop dicantum daripada part kecil
-const kit=new THREE.Group();scene.add(kit);
+let kitLampu=0;const kit=new THREE.Group();scene.add(kit);
 {const P=(g,c,x,y,z,o)=>M(g,c,x,y,z,o||kit),besi=0xb8bec6,gelap=0x333840;
  const paip=(pts,r,c)=>P(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(v=>new THREE.Vector3(...v))),32,r,8),c,0,0,0);
  // tong gas + hos ke dapur
@@ -655,12 +655,14 @@ const kit=new THREE.Group();scene.add(kit);
  [1.45,2.05].forEach(x=>P(C(.025,.025,1),gelap,x,.65,.15));P(C(.02,.02,.66),besi,1.75,1.12,.15).rotation.z=Math.PI/2;
  [1.55,1.75,1.95].forEach((x,i)=>{P(new THREE.TorusGeometry(.035,.008,6,16),besi,x,1.08,.17);P(C(.014,.014,.34),besi,x,.88,.17);P(C(.022,.022,.14),0x1c100a,x,.98,.17);
   if(i==0)P(B(.13,.16,.012),besi,x,.66,.17);else if(i==1)P(new THREE.TorusGeometry(.075,.012,8,20),besi,x,.64,.17);else[-.035,.035].forEach(e=>P(B(.02,.22,.012),besi,x+e,.62,.17).rotation.z=e*2)});
+ kitLampu=kit.children.length;
  // lampu gantung atas gerai
  paip([[-1.8,2.6,-.2],[0,2.3,-.2],[1.8,2.6,-.2]],.012,gelap);
  for(let i=0;i<7;i++){const x=-1.5+i*.5,y=2.3+.3*(x/1.8)**2;P(C(.035,.035,.07),gelap,x,y-.04,-.2);const m=P(O(.06),0xffe29a,x,y-.12,-.2).material;m.emissive.set(0xffb84d);m.emissiveIntensity=1.2}}
+kit.children.slice(0,kitLampu).forEach(m=>m.position.x-=2.3);
 // QR Pay: stand akrilik + telefon pelanggan
 var bt=0;
-const standQR=new THREE.Group(),fon=new THREE.Group();standQR.position.set(.45,.31,-.04);scene.add(standQR,fon);
+const standQR=new THREE.Group(),fon=new THREE.Group();standQR.position.set(.65,.31,-.04);scene.add(standQR,fon);
 {const akrilik=jernih(0xfbeff5,.82),c=document.createElement('canvas');c.width=256;c.height=512;const x=c.getContext('2d');
  x.fillStyle='#fbeff5';x.fillRect(0,0,256,512);x.fillStyle='#333';x.fillRect(28,40,200,100);x.fillStyle='#fff';x.font='bold 42px sans-serif';x.textAlign='center';x.fillText('SCAN',128,85);x.fillText('QR PAY',128,128);x.fillRect(28,210,200,200);
  x.fillStyle='#111';for(let i=0;i<21;i++)for(let j=0;j<21;j++)if((i*7+j*13+i*j*3)%5<2)x.fillRect(44+i*8,226+j*8,8,8);
@@ -707,11 +709,12 @@ function setGrafik(g){mutu=['low','medium','high'].includes(g)?g:'high';try{loca
  scene.children.forEach(o=>{if(THREE.Reflector&&o instanceof THREE.Reflector)o.visible=hi});
  gred.bahan.uniforms.foto.value=hi?1:0;$('foto').textContent=hi?'Foto ✔':'Foto ✖';$('foto').hidden=lo;
  document.querySelectorAll('[data-g]').forEach(b=>{const on=b.dataset.g==mutu;b.setAttribute('aria-pressed',on);b.style.outline=on?'3px solid #fff':'none';b.textContent=b.dataset.g[0].toUpperCase()+b.dataset.g.slice(1)+(on?' ✔':'')})}
+$('berita').onclick=()=>{const k=$('kemas');k.hidden=!k.hidden;$('berita').setAttribute('aria-expanded',!k.hidden)};
 $('tetap').onclick=()=>{const g=$('grafik');g.hidden=!g.hidden;$('tetap').setAttribute('aria-expanded',!g.hidden)};
 document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>setGrafik(b.dataset.g));
 setGrafik(mutu);
 (function loop(t=0){requestAnimationFrame(loop);const dt=Math.min(.1,(t-last)/1000);last=t;fry();noiseTick(t);if(!N){return}
-  pandang+=((intro>0||N.o.marah||step==8&&N.o.qr&&bt>.6?1:0)-pandang)*Math.min(1,dt*5);letakCam();
+  pandang+=((intro>0||N.o.marah||step==8&&N.o.qr&&bt>.6?1:0)-pandang)*Math.min(1,dt*5);camX+=(sisi*2.3-camX)*Math.min(1,dt*7);camMasak[0].x=camMasak[1].x=camX;letakCam();
  const masakDt=intro>0?0:dt;
  if(N.o.marah&&(N.o.marah-=dt)<=0)return lose('Pelanggan dah pergi 😔');
  N.masa+=dt;jam();
@@ -721,14 +724,14 @@ setGrafik(mutu);
   paint(q.food,new THREE.Color(0xffe9ad).lerp(new THREE.Color(h>90?0x3a1a08:0xd98a1c),Math.min(1,h/70)));q.food.position.y=.43+Math.sin(t/90+j)*.025;
   const c=q.cv.getContext('2d');c.clearRect(0,0,64,64);c.lineWidth=11;c.strokeStyle='#fff';c.beginPath();c.arc(32,32,25,0,7);c.stroke();c.strokeStyle=h>90?'#d9402b':h>=60?'#1f9d55':'#f2a11d';c.beginPath();c.arc(32,32,25,-1.57,-1.57+h*.0628);c.stroke();q.tx.needsUpdate=true});
  walkers.forEach((w,j)=>{const v=w.userData.v;w.rotation.y=v>0?1.57:-1.57;animate(w,t,j,true);w.position.x+=w.userData.v*2.5*dt;if(Math.abs(w.position.x)>4.5)w.position.x=-4.5*Math.sign(w.userData.v)});
- const w=intro>0?null:want();arrow.visible=!!w&&S.day==1;if(w)arrow.position.set(w.x,1.45+Math.sin(t/160)*.12,w.z);
+ const w=intro>0?null:want();arrow.visible=!!w&&S.day==1;const sw=w?Math.sign(w.x):0;if(sw&&sw!=sisiAuto)pergi(sisiAuto=sw);if(w)arrow.position.set(w.x,1.45+Math.sin(t/160)*.12,w.z);
  $('next').hidden=step==8;const tx=step==8&&N.o.qr?'Tunggu bayaran QR…':intro>0?'Ok, jom masak!':w?cara(w):'Tunggu garing...';if($('next').textContent!=tx)$('next').textContent=tx;$('next').disabled=!w&&intro<=0;$('next').classList.toggle('boleh',intro>0);
  [cu,...sellers,...buyers,...crowd].forEach((g,i)=>animate(g,t,i*1.7,g===cu&&Math.abs(cu.position.x)>.25));
  animQR(dt);
  animBalang(dt);animMangkuk(dt);
  if(0&&tahu.position.y<.85&&Math.hypot(tahu.position.x+.55,tahu.position.z-4.15)<.2)tahu.position.y+=dt*3;
  else if(0&&Math.hypot(tahu.position.x-goal.x,tahu.position.z-goal.z)>.12)tahu.position.lerp(atas.set(goal.x,1.05,goal.z),.15);else if(step==1)tahu.position.lerp(goal,.15);
- if(N.o.sambal&&step>=3){cawan.visible=true;const jauh=Math.hypot(cawan.position.x-.8,cawan.position.z-4.15)>.12;cawan.position.lerp(atas.set(.8,jauh?1.15:.45,4.15),.12)}else{cawan.visible=false;cawan.position.set(1.8,.5,3.2)}
+ if(N.o.sambal&&step>=3){cawan.visible=true;const jauh=Math.hypot(cawan.position.x-2.95,cawan.position.z-1.95)>.12;cawan.position.lerp(atas.set(2.95,jauh?1.15:.45,1.95),.12)}else{cawan.visible=false;cawan.position.set(3.65,.5,1.95)}
  wob=Math.max(0,wob-dt*2);
  cu.position.x*=.93;cu.position.z+=(-.9-cu.position.z)*.07;
     if(intro<=0&&(N.tiba-=dt)<=0){N.tiba=(9-S.star+Math.random()*5)*(N.acara=='hujan'?1.6:N.acara=='gaji'?.6:1);const i=N.q.length;if(i<Math.min(Math.max(1,Math.floor(S.star)),N.left)){N.q.push(Math.random()*99|0);const g=qg[i];if(chars.length)dress(g,N.q[i],4,-1.9);g.position.set(BARIS[i][0]-3,0,BARIS[i][1]);g.visible=true}}
@@ -766,9 +769,8 @@ function lukis(){el.innerHTML='<h2>'+(padam?'Buang balang mana?':'Pilih balang a
  const x=document.createElement('button');x.className='buang';x.textContent=padam?'Batal':'🗑 Buang save';x.onclick=()=>{padam=!padam;sahkan=-1;msg='';lukis()};
  const n=document.createElement('small');n.textContent=msg;n.setAttribute('role','status');el.append(rak,x,n);
  // senarai update: tambah yang terbaru di atas
- const UPDATE=[['2/1/2027','Sekali goreng dapat 3 hidangan'],['2/1/2027','Perisa Paprika, susunan meja baru'],['2/1/2027','Dulang tauhu siap goreng'],['2/1/2027','Goreng 3 tauhu serentak'],['2/1/2027','Pelanggan beratur ikut bintang'],['2/1/2027','Laporan malam, acara rawak, Pekerja dibuka'],['2/1/2027','Radio dibuka, pelanggan bayar RM10/RM20/RM50, sahkan sebelum tutup gerai'],['2/1/2027','Customer complain, bekas plastik, new cooking movement'],['1/1/2027','Game launch 🎉']];
- const kotak=document.createElement('details');kotak.open=true;kotak.style.cssText='width:min(100%,320px);padding:10px 14px;background:#fff4d6;color:#3d2110;border-radius:10px;font-size:14px';
- kotak.innerHTML='<summary style="cursor:pointer;font-size:16px">📢 Updates</summary>'+UPDATE.map(u=>'<div style="margin-top:6px"><b>'+u[0]+'</b> · '+u[1]+'</div>').join('');el.prepend(kotak);
+ const UPDATE=[['2/1/2027','Dua meja lebar: meja masak dan meja bungkus'],['2/1/2027','Sekali goreng dapat 3 hidangan'],['2/1/2027','Perisa Paprika, susunan meja baru'],['2/1/2027','Dulang tauhu siap goreng'],['2/1/2027','Goreng 3 tauhu serentak'],['2/1/2027','Pelanggan beratur ikut bintang'],['2/1/2027','Laporan malam, acara rawak, Pekerja dibuka'],['2/1/2027','Radio dibuka, pelanggan bayar RM10/RM20/RM50, sahkan sebelum tutup gerai'],['2/1/2027','Customer complain, bekas plastik, new cooking movement'],['1/1/2027','Game launch 🎉']];
+ $('kemas').innerHTML=UPDATE.map(u=>'<div style="margin-bottom:6px"><b>'+u[0]+'</b> · '+u[1]+'</div>').join('');
  const acc=baca('tauhu-akaun');if(acc&&acc.aktif){const o=document.createElement('button');o.className='buang';o.textContent='Log keluar ('+acc.u+')';o.onclick=()=>{acc.aktif=false;tulis('tauhu-akaun',acc);location.reload()};el.append(o)}}
 function pilih(i,d,kunciSlot){msg='';
  if(kunciSlot){msg='Slot 3 coming soon';return lukis()}
@@ -822,7 +824,7 @@ setInterval(()=>{const p=document.getElementById('play'),m=document.getElementBy
 </script>
 <script>
 // bahasa: teks asal BM, diterjemah terus pada paparan
-{const K=[["Tauhu hangus dibuang","Burnt tofu thrown away"],["Buang tauhu hangus","Throw away burnt tofu"],["Masukkan tahu dalam balang","Put the tofu in the jar"],["Masuk balang","Into the jar"],["Goncang 5 kali","Shake 5 times"],["Tauhu masuk dulang","Tofu moved to the tray"],["Ambil dari dulang","Take from the tray"],["Dulang penuh","Tray is full"],["Dulang kosong","Tray is empty"],["Jaga minyak, tauhu tak hangus","Watches the oil so tofu never burns"],["Hujan lebat, kurang pelanggan","Heavy rain, fewer customers"],["Hari gaji, ramai pelanggan","Payday, more customers"],["Malam ada VIP, tip RM5","VIP tonight, RM5 tip"],["modal tauhu","tofu cost"],["Untung bersih","Net profit"],["Pelanggan hilang","Customers lost"],["Pelanggan sabar sikit","Customers wait a bit longer"],["Terlebih baki!","Too much change!"],["LACI DUIT","CASH DRAWER"],["Salah perisa! Tengok order semula","Wrong flavour! Check the order again"],["Ew, apa benda ni? Arang ke?","Eww, what is this? Charcoal?"],["Tauhu hangus","Burnt tofu"],["Gaul guna jari sampai penuh", "Stir with your finger until full"], ["Seret jari kiri kanan untuk goncang", "Drag left and right to shake"], ["Gaul guna jari", "Stir with your finger"], ["Goncang guna jari", "Shake with your finger"],["Tekan:","Tap:"],["Masuk bekas","Into the bowl"],["Bekas dah siap. Tekan plastik","Bowl ready. Tap the bag"],["Sekarang tekan sambal","Now tap the sambal"],["Masukkan tahu dalam bekas","Put the tofu in the bowl"],["Salutan","Coating"],["Leret ke atas", "Swipe up"], ["Goncang jari", "Shake your finger"], ["Gosok", "Rub"], ["Seret", "Drag"],["Gosok tepung laju-laju!", "Rub the flour fast!"], ["Leret ke atas, cedok tauhu!", "Swipe up to scoop the tofu!"], ["Pegang dan goncang balang!", "Grab and shake the jar!"], ["PADU!", "AWESOME!"],["satu, letak sambal","one, with sambal"],["satu, taknak sambal","one, no sambal"],["Pelanggan nak bayar guna QR","Customer wants to pay by QR"],["Pelanggan dah pergi","Customer left"],["Pelanggan","Customer"],["Santai, sabar tinggi","Relaxed, patient customers"],["Ramai dan laju","Busy and fast"],["Buka bila 3 bintang","Unlocks at 3 stars"],["Ada ✔","Owned ✔"],["Versi","Version"],["Malam ke-","Night"],["Stok dan harga","Stock and price"],["modal RM1 seketul","cost RM1 each"],["Harga biasa","Normal price"],["Murah, ramai orang","Cheap, more customers"],["Mahal, kurang orang","Expensive, fewer customers"],["pelanggan","customers"],["Harga","Price"],["Tapak malam ini","Tonight's spot"],["Sewa","Rent"],["Kedai","Shop"],["Perisa","Flavour"],["Menu baru","New menu"],["Kompor laju","Fast stove"],["Goreng lebih cepat","Fries faster"],["Kurang pelanggan bayar cash","Fewer customers pay cash"],["Pekerja","Worker"],["Mula semula","Start over"],["Tepung","Flour"],["Tauhu → tepung → petak minyak","Tofu → flour → oil tray"],["Gerai tutup","Stall closed"],["Dilayan","Served"],["jualan","sales"],["Salut bancuhan tepung","Coat in batter"],["Pilih petak minyak kosong","Pick an empty oil tray"],["Tunggu garing. Boleh masak lagi!","Wait till crispy. You can cook more!"],["Masih mentah lagi...","Still raw..."],["Pilih balang perisa","Pick a flavour jar"],["Masuk balang, lepas tu goncang 5 kali","Into the jar, then shake 5 times"],["Goncang","Shake"],["Sambal dah letak. Sentuh plastik","Sambal added. Tap the bag"],["Salah order","Wrong order"],["Baki tak cukup","Not enough change"],["Kira baki","Count the change"],["Baki","Change"],["bayar","paid"],["Serah","Give"],["Terima kasih!","Thank you!"],["Letak perisa","Add flavour"],["Letak sambal kicap","Add soy sambal"],["Masuk plastik","Bag it"],["Angkat tauhu","Lift the tofu"],["Salut tepung","Coat with flour"],["Masuk minyak","Into the oil"],["Ambil tauhu","Take tofu"],["Tauhu","Tofu"],["Bayaran QR diterima!","QR payment received!"],["Tunggu bayaran QR…","Waiting for QR payment…"],["Ok, jom masak!","OK, let's cook!"],["Tunggu garing...","Wait till crispy..."],["Buang balang mana?","Which jar to delete?"],["Pilih balang anda","Pick your jar"],["Tekan lagi","Tap again"],["Load game","Load game"],["Belum dibuka","Not open yet"],["Hari","Day"],["Percuma","Free"],["Batal","Cancel"],["Buang save","Delete save"],["Log keluar","Log out"],["Nama Taukeh","Boss name"],["Buka Semula Gerai","Reopen Your Stall"],["Lesen Gerai Tauhu","Tofu Stall Licence"],["Taukeh dah balik! Sahkan diri dulu.","Welcome back, boss! Verify yourself first."],["Isi borang ni sebelum mula berniaga.","Fill this in before you start selling."],["Mula main","Start playing"],["Masuk","Log in"],["Username sekurang-kurangnya 3 huruf","Username needs at least 3 letters"],["Password sekurang-kurangnya 6 aksara","Password needs at least 6 characters"],["Username atau password salah","Wrong username or password"],["Grafik","Graphics"],["Duit di tangan","Cash in hand"],["Buka gerai","Open stall"],["Tutup","Close"]];
+{const K=[["◀ Meja masak","◀ Cooking table"],["Meja bungkus ▶","Packing table ▶"],["Tauhu hangus dibuang","Burnt tofu thrown away"],["Buang tauhu hangus","Throw away burnt tofu"],["Masukkan tahu dalam balang","Put the tofu in the jar"],["Masuk balang","Into the jar"],["Goncang 5 kali","Shake 5 times"],["Tauhu masuk dulang","Tofu moved to the tray"],["Ambil dari dulang","Take from the tray"],["Dulang penuh","Tray is full"],["Dulang kosong","Tray is empty"],["Jaga minyak, tauhu tak hangus","Watches the oil so tofu never burns"],["Hujan lebat, kurang pelanggan","Heavy rain, fewer customers"],["Hari gaji, ramai pelanggan","Payday, more customers"],["Malam ada VIP, tip RM5","VIP tonight, RM5 tip"],["modal tauhu","tofu cost"],["Untung bersih","Net profit"],["Pelanggan hilang","Customers lost"],["Pelanggan sabar sikit","Customers wait a bit longer"],["Terlebih baki!","Too much change!"],["LACI DUIT","CASH DRAWER"],["Salah perisa! Tengok order semula","Wrong flavour! Check the order again"],["Ew, apa benda ni? Arang ke?","Eww, what is this? Charcoal?"],["Tauhu hangus","Burnt tofu"],["Gaul guna jari sampai penuh", "Stir with your finger until full"], ["Seret jari kiri kanan untuk goncang", "Drag left and right to shake"], ["Gaul guna jari", "Stir with your finger"], ["Goncang guna jari", "Shake with your finger"],["Tekan:","Tap:"],["Masuk bekas","Into the bowl"],["Bekas dah siap. Tekan plastik","Bowl ready. Tap the bag"],["Sekarang tekan sambal","Now tap the sambal"],["Masukkan tahu dalam bekas","Put the tofu in the bowl"],["Salutan","Coating"],["Leret ke atas", "Swipe up"], ["Goncang jari", "Shake your finger"], ["Gosok", "Rub"], ["Seret", "Drag"],["Gosok tepung laju-laju!", "Rub the flour fast!"], ["Leret ke atas, cedok tauhu!", "Swipe up to scoop the tofu!"], ["Pegang dan goncang balang!", "Grab and shake the jar!"], ["PADU!", "AWESOME!"],["satu, letak sambal","one, with sambal"],["satu, taknak sambal","one, no sambal"],["Pelanggan nak bayar guna QR","Customer wants to pay by QR"],["Pelanggan dah pergi","Customer left"],["Pelanggan","Customer"],["Santai, sabar tinggi","Relaxed, patient customers"],["Ramai dan laju","Busy and fast"],["Buka bila 3 bintang","Unlocks at 3 stars"],["Ada ✔","Owned ✔"],["Versi","Version"],["Malam ke-","Night"],["Stok dan harga","Stock and price"],["modal RM1 seketul","cost RM1 each"],["Harga biasa","Normal price"],["Murah, ramai orang","Cheap, more customers"],["Mahal, kurang orang","Expensive, fewer customers"],["pelanggan","customers"],["Harga","Price"],["Tapak malam ini","Tonight's spot"],["Sewa","Rent"],["Kedai","Shop"],["Perisa","Flavour"],["Menu baru","New menu"],["Kompor laju","Fast stove"],["Goreng lebih cepat","Fries faster"],["Kurang pelanggan bayar cash","Fewer customers pay cash"],["Pekerja","Worker"],["Mula semula","Start over"],["Tepung","Flour"],["Tauhu → tepung → petak minyak","Tofu → flour → oil tray"],["Gerai tutup","Stall closed"],["Dilayan","Served"],["jualan","sales"],["Salut bancuhan tepung","Coat in batter"],["Pilih petak minyak kosong","Pick an empty oil tray"],["Tunggu garing. Boleh masak lagi!","Wait till crispy. You can cook more!"],["Masih mentah lagi...","Still raw..."],["Pilih balang perisa","Pick a flavour jar"],["Masuk balang, lepas tu goncang 5 kali","Into the jar, then shake 5 times"],["Goncang","Shake"],["Sambal dah letak. Sentuh plastik","Sambal added. Tap the bag"],["Salah order","Wrong order"],["Baki tak cukup","Not enough change"],["Kira baki","Count the change"],["Baki","Change"],["bayar","paid"],["Serah","Give"],["Terima kasih!","Thank you!"],["Letak perisa","Add flavour"],["Letak sambal kicap","Add soy sambal"],["Masuk plastik","Bag it"],["Angkat tauhu","Lift the tofu"],["Salut tepung","Coat with flour"],["Masuk minyak","Into the oil"],["Ambil tauhu","Take tofu"],["Tauhu","Tofu"],["Bayaran QR diterima!","QR payment received!"],["Tunggu bayaran QR…","Waiting for QR payment…"],["Ok, jom masak!","OK, let's cook!"],["Tunggu garing...","Wait till crispy..."],["Buang balang mana?","Which jar to delete?"],["Pilih balang anda","Pick your jar"],["Tekan lagi","Tap again"],["Load game","Load game"],["Belum dibuka","Not open yet"],["Hari","Day"],["Percuma","Free"],["Batal","Cancel"],["Buang save","Delete save"],["Log keluar","Log out"],["Nama Taukeh","Boss name"],["Buka Semula Gerai","Reopen Your Stall"],["Lesen Gerai Tauhu","Tofu Stall Licence"],["Taukeh dah balik! Sahkan diri dulu.","Welcome back, boss! Verify yourself first."],["Isi borang ni sebelum mula berniaga.","Fill this in before you start selling."],["Mula main","Start playing"],["Masuk","Log in"],["Username sekurang-kurangnya 3 huruf","Username needs at least 3 letters"],["Password sekurang-kurangnya 6 aksara","Password needs at least 6 characters"],["Username atau password salah","Wrong username or password"],["Grafik","Graphics"],["Duit di tangan","Cash in hand"],["Buka gerai","Open stall"],["Tutup","Close"]];
 const peta=new Map(K),esc=t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 const re=new RegExp('(?<![A-Za-z])('+K.map(a=>a[0]).sort((a,b)=>b.length-a.length).map(esc).join('|')+')(?![A-Za-z])','g');
 let bhs='ms';try{bhs=localStorage.getItem('tauhuBahasa')||'ms'}catch(e){}
